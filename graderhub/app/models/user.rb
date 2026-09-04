@@ -1,0 +1,74 @@
+class User < ApplicationRecord
+  # Include default devise modules
+  devise :database_authenticatable, :registerable,
+         :recoverable, :rememberable, :validatable
+
+  # Define roles using enum
+  enum role: { student: 0, instructor: 1, admin: 2 }
+  
+  # Validations
+  validates :email, format: { 
+    with: /\A[a-zA-Z]+\.\d+@osu\.edu\z/, 
+    message: "must be in name.#@osu.edu format" 
+  }
+
+  # Set approval status based on role BEFORE creating the user
+  before_validation :set_approval_status, on: :create
+  
+  # Class method to find or create a pending student for recommendations
+  # This allows instructors to submit recommendations for students who haven't logged in yet
+  # Creates a minimal student record that will be activated when the student logs in
+  def self.find_or_create_pending_student(email, name: nil)
+    # Normalize email
+    email = email.strip.downcase
+    
+    # Try to find existing user by email
+    user = find_by(email: email)
+    
+    if user
+      # If user exists but isn't a student, update to student role
+      if user.role != 'student'
+        user.update(role: 'student', approved: true)
+      end
+      return user
+    end
+    
+    # Create new pending student record
+    # Generate a random password that will be reset when student logs in
+    random_password = SecureRandom.hex(16)
+    
+    create!(
+      email: email,
+      name: name,
+      role: 'student',
+      approved: true, # Students are auto-approved
+      password: random_password,
+      password_confirmation: random_password
+    )
+  rescue ActiveRecord::RecordInvalid => e
+    # If validation fails, try to find again (race condition)
+    find_by(email: email) || raise(e)
+  end
+
+  # Check if user is active for authentication
+  def active_for_authentication?
+    super && approved?
+  end
+
+  # Custom message for inactive users
+  def inactive_message
+    approved? ? super : :not_approved
+  end
+
+  private
+
+  # Auto-approve students, require approval for instructors and admins
+  def set_approval_status
+    # Only auto-approve if role is explicitly set to student
+    if self.role == "student"
+      self.approved = true
+    else
+      self.approved = false
+    end
+  end
+end
