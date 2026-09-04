@@ -1,0 +1,229 @@
+<%# 
+  Courses Index View - Main course catalog browsing page
+  Features implemented:
+  - Course browsing with search and filtering
+  - Admin functions for adding courses and reloading from API
+  - Responsive design with Bootstrap styling
+%>
+
+<%# Set page title for browser tab and layout %>
+<% content_for :title, "Courses" %>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <%# Page header with title and admin action buttons %>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-osu-red">Course Catalog</h1>
+        <div>
+          <%# Admin-only button to manually add new courses %>
+          <%= link_to 'Add New Course', new_course_path, class: 'btn btn-osu-red me-2' %>
+          
+          <%# Admin-only button to reload course catalog from OSU API %>
+          <%# Pulls a fresh copy of the catalog for the chosen campus and term %>
+          <%= link_to 'Reload from OSU API', reload_courses_path, method: :post, 
+                      class: 'btn btn-success',
+                      confirm: 'This will reload all courses from the OSU API. Are you sure?',
+                        data: { turbo_method: :post, confirm: 'This will reload all courses from the OSU API. Are you sure?' } %>
+        </div>
+      </div>
+
+      <%# Search and Filter Section - Allows users to browse courses efficiently %>
+      <div class="card mb-4">
+        <div class="card-body">
+          <%# Search form that submits via GET to maintain URL parameters %>
+          <%= form_with url: courses_path, method: :get, local: true, class: "row g-3" do |f| %>
+            
+            <%# Text search input - searches course number and title %>
+            <div class="col-md-4">
+              <%= f.text_field :search, placeholder: "Search courses...", 
+                               value: params[:search], class: "form-control" %>
+            </div>
+            
+            <%# Level filter dropdown - filters by course level (1xxx, 2xxx, etc.) %>
+            <div class="col-md-3">
+              <%= f.select :level, options_for_select([['All Levels', '']] + 
+                           @course_levels.map { |level| ["#{level}xxx Level", level] }, 
+                           params[:level]), {}, { class: "form-select" } %>
+            </div>
+            <div class="col-md-3">
+              <%= f.select :sort, options_for_select([
+                    ['Default', ''],
+                    ['Course Number', 'course_number'],
+                    ['Title', 'title'],
+                    ['Level', 'level']
+                  ], params[:sort]), {}, { class: "form-select" } %>
+            </div>
+            <div class="col-md-2">
+              <%= f.submit "Filter", class: "btn btn-osu-red w-100" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Results Summary -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0">
+          Showing <%= @courses.count %> of <%= @courses.total_count %> course<%= 's' if @courses.total_count != 1 %>
+          <% if params[:search].present? || params[:level].present? %>
+            <% filters = [] %>
+            <% filters << "search: '#{params[:search]}'" if params[:search].present? %>
+            <% filters << "level: #{params[:level]}xxx" if params[:level].present? %>
+            (filtered by <%= filters.join(', ') %>)
+          <% end %>
+        </p>
+        
+        <% if params[:search].present? || params[:level].present? %>
+          <%= link_to 'Clear Filters', courses_path, class: 'btn btn-sm btn-outline-secondary' %>
+        <% end %>
+      </div>
+
+      <!-- Courses Table -->
+      <div class="card">
+        <div class="card-body">
+          <% if @courses.any? %>
+            <div class="table-responsive">
+              <table class="table table-striped table-hover">
+                <thead class="bg-osu-red text-white">
+                  <tr>
+                    <th>Course</th>
+                    <th>Title</th>
+                    <th>Section</th>
+                    <th>Credits</th>
+                    <th>Schedule</th>
+                    <th>Instructor</th>
+                    <th>Enrollment</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @courses.each do |course| %>
+                    <tr>
+                      <td>
+                        <strong><%= course.course_number %></strong>
+                        <% if course.class_number.present? %>
+                          <br><small class="text-muted">Class #<%= course.class_number %></small>
+                        <% end %>
+                      </td>
+                      <td>
+                        <%= link_to course.title, course_path(course), class: 'text-decoration-none' %>
+                        <% if course.instruction_mode.present? %>
+                          <br><small class="text-muted"><%= course.instruction_mode %></small>
+                        <% end %>
+                      </td>
+                      <td>
+                        <%= course.section.present? ? course.section : 'N/A' %>
+                      </td>
+                      <td>
+                        <%= course.credits.present? ? course.credits : 'N/A' %>
+                      </td>
+                      <td>
+                        <% if course.days.present? && course.start_time.present? %>
+                          <%= course.days %><br>
+                          <small><%= course.start_time %> - <%= course.end_time %></small>
+                          <% if course.location.present? %>
+                            <br><small class="text-muted"><%= course.location %></small>
+                          <% end %>
+                        <% else %>
+                          <span class="text-muted">TBA</span>
+                        <% end %>
+                      </td>
+                      <td>
+                        <%= course.instructor.present? ? course.instructor : 'TBA' %>
+                      </td>
+                      <td>
+                        <% if course.enrollment_total.present? && course.enrollment_capacity.present? %>
+                          <%= course.enrollment_total %>/<%= course.enrollment_capacity %>
+                          <% if course.waitlist_total.present? && course.waitlist_total > 0 %>
+                            <br><small class="text-warning">Waitlist: <%= course.waitlist_total %></small>
+                          <% end %>
+                        <% else %>
+                          <span class="text-muted">N/A</span>
+                        <% end %>
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                          <%= link_to 'View', course_path(course), class: 'btn btn-outline-primary btn-sm' %>
+                          <% if current_user&.admin? %>
+                            <%= link_to 'Edit', edit_course_path(course), class: 'btn btn-outline-secondary btn-sm' %>
+                            <%= link_to 'Delete', course_path(course), method: :delete,
+                                        confirm: 'Are you sure?', class: 'btn btn-outline-danger btn-sm',
+                                        data: { turbo_method: :delete } %>
+                          <% end %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="text-center py-5">
+              <h4 class="text-muted">No courses found</h4>
+              <p class="text-muted">
+                <% if params[:search].present? || params[:level].present? %>
+                  Try adjusting your search criteria or <%= link_to 'clear filters', courses_path, class: 'text-osu-red' %>.
+                <% else %>
+                  <%= link_to 'Add a new course', new_course_path, class: 'btn btn-osu-red' %>
+                  or <%= link_to 'reload from OSU API', reload_courses_path, method: :post, 
+                                 class: 'btn btn-success', data: { turbo_method: :post } %>.
+                <% end %>
+              </p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <% if @courses.total_pages > 1 %>
+        <div class="d-flex justify-content-center mt-4">
+          <%= paginate @courses %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Reload Courses Modal -->
+<div class="modal fade" id="reloadModal" tabindex="-1" aria-labelledby="reloadModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="reloadModalLabel">Reload Courses from OSU API</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <%= form_with url: reload_courses_path, method: :post, local: true do |f| %>
+        <div class="modal-body">
+          <div class="alert alert-warning" role="alert">
+            <strong>Warning:</strong> This will delete all existing courses and reload them from the OSU API.
+          </div>
+          
+          <div class="mb-3">
+            <%= f.label :campus, "Campus", class: "form-label" %>
+            <%= f.select :campus, options_for_select([
+                  ['Columbus (col)', 'col'],
+                  ['Lima (lim)', 'lim'],
+                  ['Mansfield (man)', 'man'],
+                  ['Marion (mar)', 'mar'],
+                  ['Newark (new)', 'new'],
+                  ['Wooster (woo)', 'woo']
+                ], 'col'), {}, { class: "form-select" } %>
+            <small class="form-text text-muted">Select the campus to load courses from.</small>
+          </div>
+          
+          <div class="mb-3">
+            <%= f.label :term, "Term", class: "form-label" %>
+            <%= f.text_field :term, value: '1258', class: "form-control", placeholder: "e.g., 1258" %>
+            <small class="form-text text-muted">
+              Enter the term code (e.g., 1258 for Autumn 2025, 1252 for Summer 2025).
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit "Reload Courses", class: "btn btn-success" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

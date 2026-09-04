@@ -1,0 +1,176 @@
+<% content_for :title, "New Course" %>
+
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-osu-red text-white">
+          <h3 class="mb-0">Add New Course</h3>
+        </div>
+        <div class="card-body">
+          <%= form_with model: @course, local: true, class: "needs-validation", novalidate: true do |f| %>
+            <% if @course.errors.any? %>
+              <div class="alert alert-danger">
+                <h6><%= pluralize(@course.errors.count, "error") %> prohibited this course from being saved:</h6>
+                <ul class="mb-0">
+                  <% @course.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <!-- Basic Information -->
+            <h5>Basic Information</h5>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <%= f.label :subject, class: "form-label" %>
+                <%= f.text_field :subject, class: "form-control", placeholder: "e.g., CSE", required: true %>
+                <div class="invalid-feedback">Please provide a subject.</div>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :catalog_number, class: "form-label" %>
+                <%= f.text_field :catalog_number, class: "form-control", placeholder: "e.g., 3901", required: true %>
+                <div class="invalid-feedback">Please provide a catalog number.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :title, class: "form-label" %>
+              <%= f.text_field :title, class: "form-control", placeholder: "Course title", required: true %>
+              <div class="invalid-feedback">Please provide a course title.</div>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :description, class: "form-label" %>
+              <%= f.text_area :description, rows: 4, class: "form-control", placeholder: "Course description (optional)" %>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <%= f.label :credits, class: "form-label" %>
+                <%= f.number_field :credits, class: "form-control", placeholder: "3", min: 0, max: 20 %>
+              </div>
+              <div class="col-md-4">
+                <%= f.label :campus, class: "form-label" %>
+                <%= f.select :campus, options_for_select([
+                      ['Columbus', 'col'],
+                      ['Lima', 'lim'],
+                      ['Mansfield', 'man'],
+                      ['Marion', 'mar'],
+                      ['Newark', 'new'],
+                      ['Wooster', 'woo']
+                    ], @course.campus), { prompt: 'Select campus' }, { class: "form-select" } %>
+              </div>
+              <div class="col-md-4">
+                <%= f.label :term, class: "form-label" %>
+                <%= f.text_field :term, class: "form-control", placeholder: "e.g., 1244" %>
+              </div>
+            </div>
+
+            <hr>
+
+            <!-- Section Information -->
+            <h5>Section Information</h5>
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <%= f.label :class_number, class: "form-label" %>
+                <%= f.text_field :class_number, class: "form-control", placeholder: "e.g., 12345" %>
+              </div>
+              <div class="col-md-4">
+                <%= f.label :section, class: "form-label" %>
+                <%= f.text_field :section, class: "form-control", placeholder: "e.g., 001" %>
+              </div>
+              <div class="col-md-4">
+                <%= f.label :instruction_mode, class: "form-label" %>
+                <%= f.select :instruction_mode, options_for_select([
+                      ['In Person', 'In Person'],
+                      ['Online', 'Online'],
+                      ['Hybrid', 'Hybrid'],
+                      ['Blended', 'Blended']
+                    ], @course.instruction_mode), { prompt: 'Select mode' }, { class: "form-select" } %>
+              </div>
+            </div>
+
+            <hr>
+
+            <!-- Schedule Information -->
+            <h5>Schedule & Location</h5>
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <%= f.label :days, class: "form-label" %>
+                <%= f.text_field :days, class: "form-control", placeholder: "e.g., MWF" %>
+              </div>
+              <div class="col-md-4">
+                <%= f.label :start_time, class: "form-label" %>
+                <%= f.time_field :start_time, class: "form-control" %>
+              </div>
+              <div class="col-md-4">
+                <%= f.label :end_time, class: "form-label" %>
+                <%= f.time_field :end_time, class: "form-control" %>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <%= f.label :location, class: "form-label" %>
+                <%= f.text_field :location, class: "form-control", placeholder: "e.g., Baker Systems 180" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :instructor, class: "form-label" %>
+                <%= f.text_field :instructor, class: "form-control", placeholder: "Instructor name" %>
+              </div>
+            </div>
+
+            <hr>
+
+            <!-- Enrollment Information -->
+            <h5>Enrollment Information</h5>
+            <div class="row mb-3">
+              <div class="col-md-3">
+                <%= f.label :enrollment_total, class: "form-label" %>
+                <%= f.number_field :enrollment_total, class: "form-control", min: 0 %>
+              </div>
+              <div class="col-md-3">
+                <%= f.label :enrollment_capacity, class: "form-label" %>
+                <%= f.number_field :enrollment_capacity, class: "form-control", min: 0 %>
+              </div>
+              <div class="col-md-3">
+                <%= f.label :waitlist_total, class: "form-label" %>
+                <%= f.number_field :waitlist_total, class: "form-control", min: 0 %>
+              </div>
+              <div class="col-md-3">
+                <%= f.label :waitlist_capacity, class: "form-label" %>
+                <%= f.number_field :waitlist_capacity, class: "form-control", min: 0 %>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <%= link_to 'Cancel', courses_path, class: 'btn btn-secondary' %>
+              <%= f.submit 'Create Course', class: 'btn btn-osu-red' %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Bootstrap form validation
+  (function() {
+    'use strict';
+    window.addEventListener('load', function() {
+      var forms = document.getElementsByClassName('needs-validation');
+      var validation = Array.prototype.filter.call(forms, function(form) {
+        form.addEventListener('submit', function(event) {
+          if (form.checkValidity() === false) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      });
+    }, false);
+  })();
+</script>
