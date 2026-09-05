@@ -1,0 +1,61 @@
+<div style="font-family: Arial, sans-serif; margin: 0; background-color: #f9f9f9;">
+  <!-- Header -->
+  <header style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('<%= asset_path('ohio-state.jpg') %>'); background-size: cover; background-position: center; color: white; padding: 150px 20px; text-align: center; position: relative; min-height: 400px; display: flex; align-items: center; justify-content: center;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <h1 style="margin: 0; font-size: 4.5em; font-weight: bold; text-shadow: 4px 4px 8px rgba(0,0,0,0.9); color: white; letter-spacing: 2px;">OSU Grader Portal</h1>
+      <p style="margin: 30px 0 0 0; font-size: 1.8em; text-shadow: 3px 3px 6px rgba(0,0,0,0.9); color: white;">Streamlining CSE Grader Assignments at The Ohio State University</p>
+    </div>
+  </header>
+
+  <!-- Main Section -->
+  <main style="max-width: 900px; margin: 50px auto; text-align: center;">
+
+    <section style="margin-bottom: 40px;">
+      <h2>About This Project</h2>
+      <p style="font-size: 16px; color: #333;">
+        Each semester, the CSE department hires around 60 student graders. OSU Graders Portal makes it easier to match students with the right courses.</p>
+    </section>
+
+    <!-- Buttons Section -->
+    <section style="margin-bottom: 50px;">
+      <h2>Get Started</h2>
+      <div style="margin-top: 25px;">
+        <a href="/login" 
+           style="background-color: #bb0000; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
+           Login
+        </a>
+
+        <a href="/signup" 
+           style="background-color: #444; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
+           Sign Up
+        </a>
+
+        <a href="/password/reset" 
+           style="background-color: #777; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
+           Reset Password
+        </a>
+
+        <a href="/courses" 
+           style="background-color: #0066cc; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
+           View Courses
+        </a>
+
+    <%= link_to 'Reload Database (Admin)', reload_courses_path, method: :post,
+      data: { turbo_method: :post, confirm: 'Are you sure you want to reload the course catalog from OSU API? This will replace current data.' },
+      style: 'background-color: #008000; color:white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;' %>
+
+      </div>
+    </section>
+
+    <!-- Info Section -->
+    <section>
+      <h3>Features</h3>
+      <ul style="list-style-type: none; padding: 0; font-size: 16px; color: #333;">
+        <li> Secure Login & Role based Access (Student, Instructor, Admin)</li>
+        <li> API Integration with OSU Courses (CSE Courses Only)</li>
+        <li> Admin-only database reload feature (Campus, Semester, etc.)</li>
+        <li> Course & Section Search with Sorting </li>
+      </ul>
+    </section>
+  </main>
+</div>
