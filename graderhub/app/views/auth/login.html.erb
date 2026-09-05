@@ -1,0 +1,37 @@
+<div class="auth-wrap">
+  <h1>Log in</h1>
+  
+  <%= form_for(User.new, as: :user, url: user_session_path) do |f| %>
+    
+    <% if flash[:alert] %>
+      <div style="background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+    
+    <div>
+      <%= f.label :email, "OSU Email" %>
+      <%= f.email_field :email, 
+          autofocus: true, 
+          autocomplete: "email",
+          placeholder: "name.#@osu.edu",
+          id: "email" %>
+    </div>
+    
+    <div>
+      <%= f.label :password, "Password" %>
+      <%= f.password_field :password, 
+          autocomplete: "current-password",
+          placeholder: "••••••••",
+          id: "password" %>
+    </div>
+    
+    <div class="auth-actions">
+      <%= f.submit "Log in", class: "btn btn-primary" %>
+      <%= link_to "Forgot password?", new_user_password_path, class: "small" %>
+    </div>
+  <% end %>
+  
+  <p class="small" style="margin-top:1rem;">
+      New here? <%= link_to "Create an account", new_user_registration_path %>  </p>
+</div>

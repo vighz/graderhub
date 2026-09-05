@@ -1,8 +1,41 @@
 # Rails application routes configuration
 # This file defines all the URL patterns and maps them to controller actions
 Rails.application.routes.draw do
+  # Devise routes with custom controllers
+  devise_for :users, skip: [:sessions, :registrations, :passwords], controllers: {
+    registrations: 'registrations',
+    sessions: 'sessions',
+    passwords: 'passwords'
+  }
+
   # Root route
   root "home#index"
+
+  # Custom auth routes
+  devise_scope :user do
+    # Session routes (login/logout) - using custom controller
+    get "/login", to: "sessions#new", as: :new_user_session
+    post "/users/sign_in", to: "sessions#create", as: :user_session
+    delete "/users/sign_out", to: "devise/sessions#destroy", as: :destroy_user_session
+    
+    # Registration routes (signup) - using custom controller
+    get "/signup", to: "auth#signup", as: :new_user_registration
+    post "/users", to: "registrations#create", as: :user_registration
+    
+    # Change password for logged-in users
+    # GET /account/password - Show change password form
+    get "/account/password", to: "registrations#edit", as: :edit_user_registration
+    # PUT/PATCH /users - Update password
+    put "/users", to: "registrations#update"
+    patch "/users", to: "registrations#update", as: :user_registration_update
+    
+    # Password reset routes (for logged-out users) - using custom controller
+    get "/password/reset", to: "passwords#new", as: :new_user_password
+    post "/users/password", to: "passwords#create", as: :user_password
+    get "/users/password/edit", to: "passwords#edit", as: :edit_user_password
+    patch "/users/password", to: "passwords#update"
+    put "/users/password", to: "passwords#update"
+  end
 
   # Courses routes
   resources :courses do
