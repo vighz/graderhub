@@ -37,6 +37,17 @@ Rails.application.routes.draw do
     put "/users/password", to: "passwords#update"
   end
 
+  # Admin namespace for user management and dashboard
+  namespace :admin do
+    get "users/index"
+    resources :users, only: [] do
+      member do
+        patch :approve
+        delete :reject
+      end
+    end
+  end
+
   # Courses routes
   resources :courses do
     # Collection routes apply to the entire collection of courses (not individual courses)
