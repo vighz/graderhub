@@ -10,7 +10,39 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_10_23_174414) do
+ActiveRecord::Schema[7.2].define(version: 2025_11_26_000002) do
+  create_table "applications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "available_hours", null: false
+    t.text "schedule_notes"
+    t.decimal "gpa", precision: 3, scale: 2
+    t.text "previous_experience"
+    t.text "qualifications"
+    t.string "phone_number"
+    t.string "term"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status"], name: "index_applications_on_status"
+    t.index ["term"], name: "index_applications_on_term"
+    t.index ["user_id", "term"], name: "index_applications_on_user_id_and_term", unique: true
+    t.index ["user_id"], name: "index_applications_on_user_id"
+  end
+
+  create_table "course_preferences", force: :cascade do |t|
+    t.integer "application_id", null: false
+    t.integer "course_id", null: false
+    t.integer "preference_rank", null: false
+    t.string "interest_level", default: "medium", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["application_id", "course_id"], name: "index_prefs_on_app_and_course", unique: true
+    t.index ["application_id"], name: "index_course_preferences_on_application_id"
+    t.index ["course_id"], name: "index_course_preferences_on_course_id"
+    t.index ["preference_rank"], name: "index_course_preferences_on_preference_rank"
+  end
+
   create_table "courses", force: :cascade do |t|
     t.string "course_number", null: false
     t.string "title", null: false
@@ -54,4 +86,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_23_174414) do
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "applications", "users"
+  add_foreign_key "course_preferences", "applications"
+  add_foreign_key "course_preferences", "courses"
 end

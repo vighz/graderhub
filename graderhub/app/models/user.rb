@@ -6,6 +6,10 @@ class User < ApplicationRecord
   # Define roles using enum
   enum role: { student: 0, instructor: 1, admin: 2 }
   
+  # Associations
+  has_many :applications, dependent: :destroy
+  has_many :course_preferences, through: :applications
+
   # Validations
   validates :email, format: { 
     with: /\A[a-zA-Z]+\.\d+@osu\.edu\z/, 
