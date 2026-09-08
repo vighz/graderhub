@@ -1,0 +1,178 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Application Details</h1>
+        <div>
+          <% if @application.pending? %>
+            <span class="badge bg-warning text-dark fs-5">Pending Review</span>
+          <% elsif @application.approved? %>
+            <span class="badge bg-success fs-5">Approved</span>
+          <% else %>
+            <span class="badge bg-danger fs-5">Rejected</span>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Applicant Information -->
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Applicant Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Name:</strong> <%= @application.user.name %></p>
+              <p><strong>Email:</strong> <%= @application.user.email %></p>
+              <% if @application.phone_number.present? %>
+                <p><strong>Phone:</strong> <%= @application.phone_number %></p>
+              <% end %>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Term:</strong> <%= @application.term_name %></p>
+              <p><strong>Available Hours:</strong> <%= @application.available_hours %> hrs/week</p>
+              <% if @application.gpa.present? %>
+                <p><strong>GPA:</strong> <%= sprintf('%.2f', @application.gpa) %></p>
+              <% end %>
+            </div>
+          </div>
+
+          <% if @application.schedule_notes.present? %>
+            <hr>
+            <p><strong>Schedule Availability:</strong></p>
+            <p class="text-muted"><%= simple_format(@application.schedule_notes) %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Qualifications -->
+      <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Qualifications & Experience</h5>
+        </div>
+        <div class="card-body">
+          <% if @application.previous_experience.present? %>
+            <div class="mb-3">
+              <h6>Previous Experience:</h6>
+              <p class="text-muted"><%= simple_format(@application.previous_experience) %></p>
+            </div>
+          <% end %>
+
+          <% if @application.qualifications.present? %>
+            <div>
+              <h6>Additional Qualifications:</h6>
+              <p class="text-muted"><%= simple_format(@application.qualifications) %></p>
+            </div>
+          <% end %>
+
+          <% if @application.previous_experience.blank? && @application.qualifications.blank? %>
+            <p class="text-muted">No additional qualifications or experience provided.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Course Preferences -->
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Course Preferences</h5>
+        </div>
+        <div class="card-body">
+          <% if @course_preferences.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Course</th>
+                    <th>Interest Level</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @course_preferences.each do |pref| %>
+                    <tr>
+                      <td><strong><%= pref.preference_rank %></strong></td>
+                      <td><%= pref.course.display_name %></td>
+                      <td>
+                        <% if pref.high_interest? %>
+                          <span class="badge bg-success">High</span>
+                        <% elsif pref.medium_interest? %>
+                          <span class="badge bg-info">Medium</span>
+                        <% else %>
+                          <span class="badge bg-secondary">Low</span>
+                        <% end %>
+                      </td>
+                      <td><%= pref.notes.present? ? pref.notes : '-' %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted">No course preferences specified.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Timestamps -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <small class="text-muted">
+            <strong>Submitted:</strong> <%= @application.created_at.strftime('%B %d, %Y at %I:%M %p') %>
+            <% if @application.created_at != @application.updated_at %>
+              <br><strong>Last Updated:</strong> <%= @application.updated_at.strftime('%B %d, %Y at %I:%M %p') %>
+            <% end %>
+          </small>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex justify-content-between">
+        <%= link_to 'Back to Applications', applications_path, class: 'btn btn-secondary' %>
+        
+        <div>
+          <% if current_user == @application.user && @application.pending? %>
+            <%= link_to 'Edit Application', edit_application_path(@application), class: 'btn btn-primary' %>
+          <% end %>
+          
+          <% if current_user.admin? && @application.pending? %>
+            <%= button_to 'Approve', approve_application_path(@application), method: :patch, class: 'btn btn-success', data: { turbo_confirm: 'Are you sure you want to approve this application?' } %>
+            <%= button_to 'Reject', reject_application_path(@application), method: :patch, class: 'btn btn-danger', data: { turbo_confirm: 'Are you sure you want to reject this application?' } %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-header bg-light">
+          <h6 class="mb-0">Quick Stats</h6>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled">
+            <li><i class="bi bi-person"></i> <strong>Applicant:</strong> <%= @application.user.name %></li>
+            <li><i class="bi bi-calendar"></i> <strong>Term:</strong> <%= @application.term_name %></li>
+            <li><i class="bi bi-clock"></i> <strong>Hours/Week:</strong> <%= @application.available_hours %></li>
+            <li><i class="bi bi-star"></i> <strong>GPA:</strong> <%= @application.gpa ? sprintf('%.2f', @application.gpa) : 'N/A' %></li>
+            <li><i class="bi bi-list"></i> <strong>Preferred Courses:</strong> <%= @course_preferences.count %></li>
+          </ul>
+        </div>
+      </div>
+
+      <% if current_user.admin? %>
+        <div class="card">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">Admin Notes</h6>
+          </div>
+          <div class="card-body">
+            <p class="small text-muted">
+              Review this application carefully. Consider the applicant's qualifications, 
+              GPA, available hours, and course preferences when making your decision.
+            </p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
