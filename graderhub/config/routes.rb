@@ -59,4 +59,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Applications routes - for grading position applications
+  resources :applications do
+    member do
+      patch :approve    # Admin can approve applications
+      patch :reject     # Admin can reject applications
+    end
+  end
 end
