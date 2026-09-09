@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_11_26_000002) do
+ActiveRecord::Schema[7.2].define(version: 2025_11_28_213816) do
   create_table "applications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "status", default: "pending", null: false
@@ -72,6 +72,25 @@ ActiveRecord::Schema[7.2].define(version: 2025_11_26_000002) do
     t.index ["subject"], name: "index_courses_on_subject"
   end
 
+  create_table "sections", force: :cascade do |t|
+    t.integer "course_id", null: false
+    t.integer "semester_id", null: false
+    t.string "section_number"
+    t.string "schedule"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["course_id"], name: "index_sections_on_course_id"
+    t.index ["semester_id"], name: "index_sections_on_semester_id"
+  end
+
+  create_table "semesters", force: :cascade do |t|
+    t.string "name"
+    t.date "start_date"
+    t.date "end_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -90,4 +109,6 @@ ActiveRecord::Schema[7.2].define(version: 2025_11_26_000002) do
   add_foreign_key "applications", "users"
   add_foreign_key "course_preferences", "applications"
   add_foreign_key "course_preferences", "courses"
+  add_foreign_key "sections", "courses"
+  add_foreign_key "sections", "semesters"
 end
