@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_11_28_213816) do
+ActiveRecord::Schema[7.2].define(version: 2025_11_29_210000) do
   create_table "applications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "status", default: "pending", null: false
@@ -72,6 +72,25 @@ ActiveRecord::Schema[7.2].define(version: 2025_11_28_213816) do
     t.index ["subject"], name: "index_courses_on_subject"
   end
 
+  create_table "recommendations", force: :cascade do |t|
+    t.integer "recommendation_type", null: false
+    t.integer "instructor_id", null: false
+    t.integer "student_id", null: false
+    t.integer "course_id"
+    t.text "message"
+    t.string "semester"
+    t.integer "status", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "section"
+    t.index ["course_id"], name: "index_recommendations_on_course_id"
+    t.index ["instructor_id"], name: "index_recommendations_on_instructor_id"
+    t.index ["recommendation_type"], name: "index_recommendations_on_recommendation_type"
+    t.index ["section"], name: "index_recommendations_on_section"
+    t.index ["status"], name: "index_recommendations_on_status"
+    t.index ["student_id"], name: "index_recommendations_on_student_id"
+  end
+
   create_table "sections", force: :cascade do |t|
     t.integer "course_id", null: false
     t.integer "semester_id", null: false
@@ -109,6 +128,9 @@ ActiveRecord::Schema[7.2].define(version: 2025_11_28_213816) do
   add_foreign_key "applications", "users"
   add_foreign_key "course_preferences", "applications"
   add_foreign_key "course_preferences", "courses"
+  add_foreign_key "recommendations", "courses"
+  add_foreign_key "recommendations", "users", column: "instructor_id"
+  add_foreign_key "recommendations", "users", column: "student_id"
   add_foreign_key "sections", "courses"
   add_foreign_key "sections", "semesters"
 end

@@ -10,6 +10,10 @@ class User < ApplicationRecord
   has_many :applications, dependent: :destroy
   has_many :course_preferences, through: :applications
 
+  # Associations for recommendations
+  has_many :recommendations_as_instructor, class_name: 'Recommendation', foreign_key: 'instructor_id', dependent: :destroy
+  has_many :recommendations_as_student, class_name: 'Recommendation', foreign_key: 'student_id', dependent: :destroy
+
   # Validations
   validates :email, format: { 
     with: /\A[a-zA-Z]+\.\d+@osu\.edu\z/, 
