@@ -1,6 +1,12 @@
 # Rails application routes configuration
 # This file defines all the URL patterns and maps them to controller actions
 Rails.application.routes.draw do
+  get "sections/index"
+  get "sections/new"
+  get "sections/create"
+  get "sections/edit"
+  get "sections/update"
+  get "sections/destroy"
   # Devise routes with custom controllers
   devise_for :users, skip: [:sessions, :registrations, :passwords], controllers: {
     registrations: 'registrations',
@@ -57,8 +63,14 @@ Rails.application.routes.draw do
       # The 'as: :reload' creates a named route helper: reload_courses_path
       post :reload_from_api, as: :reload
     end
+
+    # Nested sections routes go here
+    resources :sections
   end
 
+  # Semesters routes
+  resources :semesters
+  
   # Applications routes - for grading position applications
   resources :applications do
     member do

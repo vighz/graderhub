@@ -1,0 +1,36 @@
+<h1>Sections for <%= @course.course_number %> - <%= @course.title %></h1>
+
+<p>
+  <%= link_to "Add New Section", new_course_section_path(@course), class: "btn btn-primary" %>
+</p>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Section Number</th>
+      <th>Semester</th>
+      <th>Schedule</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @sections.each do |section| %>
+      <tr>
+        <td><%= section.section_number %></td>
+        <td><%= section.semester.name if section.semester %></td>
+        <td><%= section.schedule %></td>
+
+        <td>
+          <%= link_to "Show", course_section_path(@course, section), class: "btn btn-sm btn-info" %>
+          <%= link_to "Edit", edit_course_section_path(@course, section), class: "btn btn-sm btn-warning" %>
+          <%= link_to "Delete",
+                course_section_path(@course, section),
+                method: :delete,
+                data: { confirm: "Are you sure?" },
+                class: "btn btn-sm btn-danger" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
