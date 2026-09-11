@@ -1,0 +1,197 @@
+<%# 
+  Recommendations New View - Form for submitting a new recommendation
+  Allows instructors to submit recommendations for students (existing or pending)
+%>
+
+<%# Set page title for browser tab and layout %>
+<% content_for :title, "Submit Recommendation" %>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-10 offset-md-1">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">Submit Student Recommendation</h3>
+        </div>
+        <div class="card-body">
+          <%# Display validation errors if any %>
+          <% if @recommendation.errors.any? %>
+            <div class="alert alert-danger" role="alert">
+              <h5 class="alert-heading">Please fix the following errors:</h5>
+              <ul class="mb-0">
+                <% @recommendation.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <%# Recommendation form %>
+          <%= form_with model: @recommendation, url: recommendations_path, local: true, class: "needs-validation", novalidate: true do |f| %>
+            
+            <%# Student Information Section %>
+            <div class="mb-4">
+              <h5 class="text-osu-red mb-3">Student Information</h5>
+              
+              <div class="mb-3">
+                <%= label_tag :student_email, "Student Email", class: "form-label" %>
+                <%= text_field_tag :student_email, params[:student_email], 
+                    class: "form-control", 
+                    placeholder: "name.#@osu.edu",
+                    required: true,
+                    pattern: "[a-zA-Z]+\\.[0-9]+@osu\\.edu" %>
+                <small class="form-text text-muted">
+                  Enter the student's OSU email address. If the student hasn't logged in yet, 
+                  a pending account will be created automatically.
+                </small>
+              </div>
+              
+              <div class="mb-3">
+                <%= label_tag :student_name, "Student Name (Optional)", class: "form-label" %>
+                <%= text_field_tag :student_name, params[:student_name], 
+                    class: "form-control", 
+                    placeholder: "First Last" %>
+                <small class="form-text text-muted">
+                  Optional: Enter the student's name if known. This can be updated later.
+                </small>
+              </div>
+            </div>
+
+            <%# Recommendation Type Section %>
+            <div class="mb-4">
+              <h5 class="text-osu-red mb-3">Recommendation Type</h5>
+              
+              <div class="mb-3">
+                <%= f.label :recommendation_type, "Type", class: "form-label" %>
+                <%= f.select :recommendation_type, 
+                    options_for_select([
+                      ['General Endorsement - "This student is good; keep them in mind"', 'general_endorsement'],
+                      ['Specific Request - "I want this student as a grader for my section"', 'specific_request']
+                    ], @recommendation.recommendation_type),
+                    { prompt: 'Select recommendation type...' },
+                    { class: "form-select", required: true, id: "recommendation_type_select" } %>
+                <small class="form-text text-muted">
+                  <strong>General Endorsement:</strong> A general recommendation to keep the student in mind for future opportunities.<br>
+                  <strong>Specific Request:</strong> A specific request for the student to be assigned as a grader for a particular course section.
+                </small>
+              </div>
+            </div>
+
+            <%# Course Section Input (for specific requests) %>
+            <div class="mb-4" id="course_selection" style="display: none;">
+              <h5 class="text-osu-red mb-3">Course Information</h5>
+
+              <div class="mb-3">
+                <%= f.label :section, "Course Section", class: "form-label" %>
+                <%= f.text_field :section,
+                    class: "form-control",
+                    placeholder: "Enter OSU course section (e.g., 001, 12345)",
+                    id: "recommendation_section_input" %>
+                <small class="form-text text-muted">
+                  Required for specific requests. Enter the course section number the student should be assigned to.
+                </small>
+              </div>
+
+              <div class="mb-3">
+                <%= f.label :semester, "Semester/Term (Optional)", class: "form-label" %>
+                <%= f.text_field :semester,
+                    class: "form-control",
+                    placeholder: "e.g., Autumn 2025, Spring 2026" %>
+                <small class="form-text text-muted">
+                  Optional: Specify the semester or term for this request.
+                </small>
+              </div>
+            </div>
+
+            <%# Message Section %>
+            <div class="mb-4">
+              <h5 class="text-osu-red mb-3">Recommendation Message</h5>
+              
+              <div class="mb-3">
+                <%= f.label :message, "Message", class: "form-label" %>
+                <%= f.text_area :message, 
+                    class: "form-control", 
+                    rows: 6,
+                    placeholder: "Please provide details about why you are recommending this student...",
+                    required: true,
+                    minlength: 10,
+                    maxlength: 2000 %>
+                <small class="form-text text-muted">
+                  Minimum 10 characters, maximum 2000 characters. Include relevant details about the student's qualifications, 
+                  performance, or why you are making this recommendation.
+                </small>
+                <div class="invalid-feedback">
+                  Please provide a recommendation message (at least 10 characters).
+                </div>
+              </div>
+            </div>
+
+            <%# Submit Buttons %>
+            <div class="d-flex justify-content-between">
+              <%= link_to "Cancel", recommendations_path, class: "btn btn-secondary" %>
+              <%= f.submit "Submit Recommendation", class: "btn btn-osu-red" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# JavaScript to show/hide course selection based on recommendation type %>
+<script>
+  function setupCourseSelectionToggle() {
+    const typeSelect = document.getElementById('recommendation_type_select');
+    const courseSelection = document.getElementById('course_selection');
+    
+    if (!typeSelect || !courseSelection) {
+      console.log('Course selection elements not found');
+      return;
+    }
+    
+    function toggleCourseSelection() {
+      if (typeSelect && courseSelection) {
+        const sectionInput = document.getElementById('recommendation_section_input');
+        if (typeSelect.value === 'specific_request') {
+          // Show the course selection (section input)
+          courseSelection.style.display = 'block';
+          courseSelection.style.visibility = 'visible';
+          if (sectionInput) {
+            sectionInput.setAttribute('required', 'required');
+          }
+        } else {
+          // Hide the course selection
+          courseSelection.style.display = 'none';
+          courseSelection.style.visibility = 'hidden';
+          if (sectionInput) {
+            sectionInput.removeAttribute('required');
+            sectionInput.value = '';
+          }
+        }
+      }
+    }
+    
+    // Initial state
+    toggleCourseSelection();
+    
+    // Remove existing listener to avoid duplicates (if any)
+    const newToggle = toggleCourseSelection;
+    typeSelect.removeEventListener('change', toggleCourseSelection);
+    
+    // Update on change
+    typeSelect.addEventListener('change', newToggle);
+  }
+  
+  // Support both regular page loads and Turbo navigation
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupCourseSelectionToggle);
+  } else {
+    // DOM is already loaded
+    setupCourseSelectionToggle();
+  }
+  
+  // Turbo events
+  document.addEventListener('turbo:load', setupCourseSelectionToggle);
+  document.addEventListener('turbo:render', setupCourseSelectionToggle);
+</script>
+

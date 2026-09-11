@@ -452,6 +452,11 @@
               <%= link_to "APPLICATIONS", applications_path, class: "nav-link fw-semibold" %>
             </li>
           <% end %>
+          <% if user_signed_in? && (current_user.instructor? || current_user.admin?) %>
+            <li class="nav-item">
+              <%= link_to "RECOMMENDATIONS", recommendations_path, class: "nav-link fw-semibold" %>
+            </li>
+          <% end %>
           <% if user_signed_in? && current_user.admin? %>
             <li class="nav-item">
               <%= link_to "USER MANAGEMENT", "/admin/users/index", class: "nav-link fw-semibold text-warning" %>

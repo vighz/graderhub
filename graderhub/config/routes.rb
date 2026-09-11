@@ -71,6 +71,9 @@ Rails.application.routes.draw do
   # Semesters routes
   resources :semesters
   
+  # Recommendations routes - for instructor recommendation submissions
+  resources :recommendations, only: [:index, :show, :new, :create, :destroy]
+  
   # Applications routes - for grading position applications
   resources :applications do
     member do
