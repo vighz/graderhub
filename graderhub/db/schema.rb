@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_12_08_053935) do
+ActiveRecord::Schema[7.2].define(version: 2025_12_08_180509) do
   create_table "applications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "status", default: "pending", null: false
@@ -23,6 +23,9 @@ ActiveRecord::Schema[7.2].define(version: 2025_12_08_053935) do
     t.string "term"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "major"
+    t.string "year"
+    t.string "student_id"
     t.index ["status"], name: "index_applications_on_status"
     t.index ["term"], name: "index_applications_on_term"
     t.index ["user_id", "term"], name: "index_applications_on_user_id_and_term", unique: true

@@ -133,7 +133,7 @@ class ApplicationsController < ApplicationController
   def application_params
     params.require(:application).permit(
       :available_hours, :schedule_notes, :gpa, :previous_experience, 
-      :qualifications, :phone_number, :term
+      :qualifications, :phone_number, :term, :major, :year, :student_id
     )
   end
   

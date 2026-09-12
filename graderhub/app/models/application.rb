@@ -7,12 +7,18 @@ class Application < ApplicationRecord
   has_many :course_preferences, dependent: :destroy
   has_many :courses, through: :course_preferences
   
+  # Constants
+  VALID_YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate'].freeze
+  
   # Validations
   validates :status, presence: true, inclusion: { in: %w[pending approved rejected] }
   validates :available_hours, presence: true, numericality: { greater_than: 0, less_than_or_equal_to: 40 }
   validates :gpa, numericality: { greater_than_or_equal_to: 0.0, less_than_or_equal_to: 4.0 }, allow_nil: true
   validates :term, presence: true
   validates :user_id, uniqueness: { scope: :term, message: "can only have one application per term" }
+  validates :year, inclusion: { in: VALID_YEARS }, allow_nil: true
+  validates :major, length: { maximum: 100 }, allow_nil: true
+  validates :student_id, length: { maximum: 20 }, allow_nil: true
   
   # Ensure only students can create applications
   validate :user_must_be_student

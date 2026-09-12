@@ -39,11 +39,32 @@
 
             <div class="row">
               <div class="col-md-6 mb-3">
+                <%= form.label :major, 'Major (Optional)', class: 'form-label' %>
+                <%= form.text_field :major, class: 'form-control', placeholder: 'e.g., Computer Science' %>
+                <small class="form-text text-muted">Your academic major</small>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <%= form.label :year, 'Academic Year (Optional)', class: 'form-label' %>
+                <%= form.select :year, 
+                    Application::VALID_YEARS.map { |y| [y, y] },
+                    { include_blank: '-- Select Year --' },
+                    class: 'form-select' %>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <%= form.label :student_id, 'Student ID (Optional)', class: 'form-label' %>
+                <%= form.text_field :student_id, class: 'form-control', placeholder: 'e.g., 123456789' %>
+              </div>
+
+              <div class="col-md-4 mb-3">
                 <%= form.label :gpa, 'GPA (Optional)', class: 'form-label' %>
                 <%= form.number_field :gpa, step: 0.01, min: 0, max: 4, class: 'form-control', placeholder: 'e.g., 3.75' %>
               </div>
 
-              <div class="col-md-6 mb-3">
+              <div class="col-md-4 mb-3">
                 <%= form.label :phone_number, 'Phone Number (Optional)', class: 'form-label' %>
                 <%= form.text_field :phone_number, class: 'form-control', placeholder: 'e.g., 614-555-0123' %>
               </div>

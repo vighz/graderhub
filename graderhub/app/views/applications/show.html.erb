@@ -27,6 +27,9 @@
               <% if @application.phone_number.present? %>
                 <p><strong>Phone:</strong> <%= @application.phone_number %></p>
               <% end %>
+              <% if @application.student_id.present? %>
+                <p><strong>Student ID:</strong> <%= @application.student_id %></p>
+              <% end %>
             </div>
             <div class="col-md-6">
               <p><strong>Term:</strong> <%= @application.term_name %></p>
@@ -34,8 +37,26 @@
               <% if @application.gpa.present? %>
                 <p><strong>GPA:</strong> <%= sprintf('%.2f', @application.gpa) %></p>
               <% end %>
+              <% if @application.major.present? %>
+                <p><strong>Major:</strong> <%= @application.major %></p>
+              <% end %>
+              <% if @application.year.present? %>
+                <p><strong>Year:</strong> <%= @application.year %></p>
+              <% end %>
             </div>
           </div>
+          
+          <% if current_user.admin? || current_user.instructor? %>
+            <hr>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-search text-info"></i>
+              <%= link_to "Verify Student on OSU Directory", 
+                  "https://www.osu.edu/search?q=#{@application.user.email}", 
+                  target: "_blank", 
+                  class: "btn btn-sm btn-outline-info" %>
+              <small class="text-muted">Use OSU's Find People tool to verify student information</small>
+            </div>
+          <% end %>
 
           <% if @application.schedule_notes.present? %>
             <hr>
