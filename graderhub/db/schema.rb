@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_12_06_000001) do
+ActiveRecord::Schema[7.2].define(version: 2025_12_08_053935) do
   create_table "applications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "status", default: "pending", null: false
@@ -27,6 +27,18 @@ ActiveRecord::Schema[7.2].define(version: 2025_12_06_000001) do
     t.index ["term"], name: "index_applications_on_term"
     t.index ["user_id", "term"], name: "index_applications_on_user_id_and_term", unique: true
     t.index ["user_id"], name: "index_applications_on_user_id"
+  end
+
+  create_table "assignments", force: :cascade do |t|
+    t.integer "section_id", null: false
+    t.integer "user_id", null: false
+    t.string "status", default: "assigned", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["section_id", "user_id"], name: "index_assignments_on_section_id_and_user_id", unique: true
+    t.index ["section_id"], name: "index_assignments_on_section_id"
+    t.index ["user_id"], name: "index_assignments_on_user_id"
   end
 
   create_table "course_preferences", force: :cascade do |t|
@@ -98,6 +110,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_12_06_000001) do
     t.string "schedule"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "graders_required", default: 1, null: false
+    t.integer "graders_assigned", default: 0, null: false
     t.index ["course_id"], name: "index_sections_on_course_id"
     t.index ["semester_id"], name: "index_sections_on_semester_id"
   end
@@ -126,6 +140,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_12_06_000001) do
   end
 
   add_foreign_key "applications", "users"
+  add_foreign_key "assignments", "sections"
+  add_foreign_key "assignments", "users"
   add_foreign_key "course_preferences", "applications"
   add_foreign_key "course_preferences", "courses"
   add_foreign_key "recommendations", "courses"
