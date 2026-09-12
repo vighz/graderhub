@@ -45,6 +45,12 @@ Rails.application.routes.draw do
 
   # Admin namespace for user management and dashboard
   namespace :admin do
+    # Dashboard - main admin overview page
+    get 'dashboard', to: 'dashboard#index', as: 'dashboard'
+    post 'sections/create', to: 'dashboard#create_section', as: 'create_section'
+    delete 'sections/:id', to: 'dashboard#delete_section', as: 'delete_section'
+    patch 'sections/:id/update_graders_required', to: 'dashboard#update_graders_required', as: 'update_section_graders'
+    
     get "users/index"
     resources :users, only: [] do
       member do

@@ -24,7 +24,7 @@ class ApplicationController < ActionController::Base
   
   def after_sign_in_path_for(resource)
     if resource.admin?
-      courses_path
+      admin_dashboard_path
     elsif resource.instructor?
       courses_path
     else

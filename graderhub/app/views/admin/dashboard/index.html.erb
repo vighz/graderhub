@@ -1,0 +1,521 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-5 fw-bold mb-2">Admin Dashboard</h1>
+      <p class="text-muted">Overview of sections, applications, and recommendations. Manage grader assignments and staffing needs.</p>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Total Sections -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #0d6efd !important;">
+        <div class="card-body py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">Total Sections</p>
+              <h3 class="fw-bold mb-0 text-primary"><%= @stats[:total_sections] %></h3>
+            </div>
+            <div class="text-primary opacity-25" style="font-size: 2.5rem;">
+              <i class="bi bi-journal-text"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sections Needing Graders -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #ff9800 !important;">
+        <div class="card-body py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">Sections Available</p>
+              <h3 class="fw-bold mb-0" style="color: #ff9800;"><%= @stats[:sections_needing_graders] %></h3>
+            </div>
+            <div style="color: #ff9800; opacity: 0.25; font-size: 2.5rem;">
+              <i class="bi bi-exclamation-triangle"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Applications -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #28a745 !important;">
+        <div class="card-body py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">Total Applications</p>
+              <h3 class="fw-bold mb-0 text-success"><%= @stats[:total_applications] %></h3>
+              <small class="text-warning fw-semibold"><%= @stats[:pending_applications] %> pending</small>
+            </div>
+            <div class="text-success opacity-25" style="font-size: 2.5rem;">
+              <i class="bi bi-file-earmark-text"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #17a2b8 !important;">
+        <div class="card-body py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">Recommendations</p>
+              <h3 class="fw-bold mb-0 text-info"><%= @stats[:total_recommendations] %></h3>
+            </div>
+            <div class="text-info opacity-25" style="font-size: 2.5rem;">
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections Table with Grader Management -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="mb-1 fw-bold">Section Staffing</h4>
+              <p class="text-muted mb-0 small">Manage grader requirements and assignments for each section</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addSectionModal">
+              <i class="bi bi-plus-circle me-1"></i> Add Section
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <% if @sections.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #f8f9fa;">
+                  <tr>
+                    <th class="px-3 py-3">Course</th>
+                    <th class="px-3 py-3">Section</th>
+                    <th class="px-3 py-3">Semester</th>
+                    <th class="px-3 py-3">Schedule</th>
+                    <th class="px-3 py-3 text-center">Graders Needed</th>
+                    <th class="px-3 py-3 text-center">Assigned</th>
+                    <th class="px-3 py-3 text-center">Status</th>
+                    <th class="px-3 py-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @sections.each do |section| %>
+                    <tr id="section-row-<%= section.id %>">
+                      <td class="px-3">
+                        <strong><%= section.course.subject %> <%= section.course.catalog_number %></strong>
+                        <br>
+                        <small class="text-muted"><%= truncate(section.course.title, length: 40) %></small>
+                      </td>
+                      <td class="px-3">
+                        <span class="badge bg-secondary"><%= section.section_number %></span>
+                      </td>
+                      <td class="px-3">
+                        <small><%= section.semester.name %></small>
+                      </td>
+                      <td class="px-3">
+                        <small><%= section.schedule %></small>
+                      </td>
+                      <td class="px-3 text-center">
+                        <div class="d-flex align-items-center justify-content-center gap-1">
+                          <input type="number" 
+                                 class="form-control form-control-sm text-center graders-required-input" 
+                                 style="width: 60px;" 
+                                 value="<%= section.graders_required %>" 
+                                 min="0" 
+                                 max="10"
+                                 data-section-id="<%= section.id %>"
+                                 data-original-value="<%= section.graders_required %>">
+                          <button class="btn btn-sm btn-success update-graders-btn d-none" 
+                                  data-section-id="<%= section.id %>">
+                            <i class="bi bi-check"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <td class="px-3 text-center">
+                        <span class="badge bg-info"><%= section.graders_assigned %></span>
+                      </td>
+                      <td class="px-3 text-center">
+                        <% if section.needs_graders? %>
+                          <span class="badge bg-warning text-dark">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            Needs <%= section.graders_needed %> more
+                          </span>
+                        <% else %>
+                          <span class="badge bg-success">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Fully Staffed
+                          </span>
+                        <% end %>
+                      </td>
+                      <td class="px-3 text-center">
+                        <%= button_to admin_delete_section_path(section), 
+                            method: :delete, 
+                            class: "btn btn-sm btn-danger",
+                            data: { 
+                              turbo_confirm: "Are you sure you want to cancel this staffing request?" 
+                            } do %>
+                          <i class="bi bi-x-circle me-1"></i> Cancel
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="alert alert-info m-3">
+              <i class="bi bi-info-circle me-2"></i>
+              No sections have been loaded yet. Create sections by navigating to a course and adding sections.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Applications -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h4 class="mb-1 fw-bold">Recent Grader Applications</h4>
+            <p class="text-muted mb-0 small">Latest applications from students</p>
+          </div>
+          <%= link_to applications_path, class: "btn btn-sm btn-primary" do %>
+            <i class="bi bi-eye me-1"></i> View All Applications
+          <% end %>
+        </div>
+        <div class="card-body p-0">
+          <% if @recent_applications.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #f8f9fa;">
+                  <tr>
+                    <th class="px-3 py-3">Student</th>
+                    <th class="px-3 py-3">Term</th>
+                    <th class="px-3 py-3">GPA</th>
+                    <th class="px-3 py-3">Availability</th>
+                    <th class="px-3 py-3">Preferred Courses</th>
+                    <th class="px-3 py-3">Status</th>
+                    <th class="px-3 py-3">Submitted</th>
+                    <th class="px-3 py-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @recent_applications.each do |application| %>
+                    <tr>
+                      <td class="px-3">
+                        <strong><%= application.user.name || application.user.email.split('@').first %></strong>
+                        <br>
+                        <small class="text-muted"><%= application.user.email %></small>
+                        <% if application.major.present? || application.year.present? %>
+                          <br>
+                          <small class="text-info">
+                            <%= [application.major, application.year].compact.join(' • ') %>
+                          </small>
+                        <% end %>
+                      </td>
+                      <td class="px-3"><%= application.term %></td>
+                      <td class="px-3">
+                        <span class="badge <%= application.gpa >= 3.5 ? 'bg-success' : application.gpa >= 3.0 ? 'bg-info' : 'bg-secondary' %>">
+                          <%= number_with_precision(application.gpa, precision: 2) %>
+                        </span>
+                      </td>
+                      <td class="px-3"><%= application.available_hours %> hrs/wk</td>
+                      <td class="px-3">
+                        <small>
+                          <% prefs = application.course_preferences.order(:preference_rank).limit(2) %>
+                          <% if prefs.any? %>
+                            <%= prefs.map { |p| "#{p.course.subject} #{p.course.catalog_number}" }.join(', ') %>
+                            <% if application.course_preferences.count > 2 %>
+                              <span class="text-muted">+<%= application.course_preferences.count - 2 %> more</span>
+                            <% end %>
+                          <% else %>
+                            <em class="text-muted">None specified</em>
+                          <% end %>
+                        </small>
+                      </td>
+                      <td class="px-3">
+                        <% case application.status %>
+                        <% when 'approved' %>
+                          <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                        <% when 'rejected' %>
+                          <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                        <% else %>
+                          <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
+                        <% end %>
+                      </td>
+                      <td class="px-3"><small><%= time_ago_in_words(application.created_at) %> ago</small></td>
+                      <td class="px-3 text-center">
+                        <%= link_to application_path(application), class: "btn btn-sm btn-outline-primary" do %>
+                          <i class="bi bi-eye"></i>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="alert alert-info m-3">
+              <i class="bi bi-info-circle me-2"></i>
+              No applications submitted yet.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Recommendations -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h4 class="mb-1 fw-bold">Recent Instructor Recommendations</h4>
+            <p class="text-muted mb-0 small">Latest recommendations from instructors</p>
+          </div>
+          <%= link_to recommendations_path, class: "btn btn-sm btn-primary" do %>
+            <i class="bi bi-eye me-1"></i> View All Recommendations
+          <% end %>
+        </div>
+        <div class="card-body p-0">
+          <% if @recent_recommendations.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #f8f9fa;">
+                  <tr>
+                    <th class="px-3 py-3">Instructor</th>
+                    <th class="px-3 py-3">Student</th>
+                    <th class="px-3 py-3">Course</th>
+                    <th class="px-3 py-3">Type</th>
+                    <th class="px-3 py-3">Semester</th>
+                    <th class="px-3 py-3">Submitted</th>
+                    <th class="px-3 py-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @recent_recommendations.each do |rec| %>
+                    <tr>
+                      <td class="px-3">
+                        <strong><%= rec.instructor.name || rec.instructor.email.split('@').first %></strong>
+                        <br>
+                        <small class="text-muted"><%= rec.instructor.email %></small>
+                      </td>
+                      <td class="px-3">
+                        <strong><%= rec.student.name || rec.student.email.split('@').first %></strong>
+                        <br>
+                        <small class="text-muted"><%= rec.student.email %></small>
+                      </td>
+                      <td class="px-3">
+                        <% if rec.course %>
+                          <strong><%= rec.course.subject %> <%= rec.course.catalog_number %></strong>
+                          <br>
+                          <small class="text-muted"><%= truncate(rec.course.title, length: 30) %></small>
+                        <% else %>
+                          <em class="text-muted">General Recommendation</em>
+                        <% end %>
+                      </td>
+                      <td class="px-3">
+                        <% if rec.recommendation_type == 'specific_request' %>
+                          <span class="badge bg-success">
+                            <i class="bi bi-star-fill me-1"></i>Specific Request
+                          </span>
+                        <% else %>
+                          <span class="badge bg-primary">
+                            <i class="bi bi-hand-thumbs-up me-1"></i>General Endorsement
+                          </span>
+                        <% end %>
+                      </td>
+                      <td class="px-3"><small><%= rec.semester %></small></td>
+                      <td class="px-3"><small><%= time_ago_in_words(rec.created_at) %> ago</small></td>
+                      <td class="px-3 text-center">
+                        <%= link_to recommendation_path(rec), class: "btn btn-sm btn-outline-primary" do %>
+                          <i class="bi bi-eye"></i>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="alert alert-info m-3">
+              <i class="bi bi-info-circle me-2"></i>
+              No recommendations submitted yet.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Handle inline editing of graders_required
+  const gradersInputs = document.querySelectorAll('.graders-required-input');
+  
+  gradersInputs.forEach(input => {
+    input.addEventListener('input', function() {
+      const sectionId = this.dataset.sectionId;
+      const originalValue = parseInt(this.dataset.originalValue);
+      const currentValue = parseInt(this.value);
+      const updateBtn = document.querySelector(`.update-graders-btn[data-section-id="${sectionId}"]`);
+      
+      if (currentValue !== originalValue && currentValue >= 0) {
+        updateBtn.classList.remove('d-none');
+      } else {
+        updateBtn.classList.add('d-none');
+      }
+    });
+  });
+  
+  // Handle update button clicks
+  const updateBtns = document.querySelectorAll('.update-graders-btn');
+  
+  updateBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const sectionId = this.dataset.sectionId;
+      const input = document.querySelector(`.graders-required-input[data-section-id="${sectionId}"]`);
+      const newValue = parseInt(input.value);
+      
+      if (newValue < 0) {
+        alert('Graders required cannot be negative');
+        return;
+      }
+      
+      // Disable button and show loading
+      this.disabled = true;
+      this.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+      
+      // Get CSRF token
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+      
+      // Send AJAX request
+      fetch(`/admin/sections/${sectionId}/update_graders_required`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify({ graders_required: newValue })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Update original value
+          input.dataset.originalValue = newValue;
+          this.classList.add('d-none');
+          this.disabled = false;
+          this.innerHTML = '<i class="bi bi-check"></i>';
+          
+          // Show success feedback
+          input.classList.add('border-success');
+          setTimeout(() => {
+            input.classList.remove('border-success');
+            // Reload page to update stats
+            window.location.reload();
+          }, 500);
+        } else {
+          alert('Error: ' + (data.errors || 'Failed to update'));
+          this.disabled = false;
+          this.innerHTML = '<i class="bi bi-check"></i>';
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while updating');
+        this.disabled = false;
+        this.innerHTML = '<i class="bi bi-check"></i>';
+      });
+    });
+  });
+});
+</script>
+
+<!-- Add Section Modal -->
+<div class="modal fade" id="addSectionModal" tabindex="-1" aria-labelledby="addSectionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addSectionModalLabel">
+          <i class="bi bi-plus-circle me-2"></i>Add New Section
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <%= form_with url: admin_create_section_path, method: :post, local: true, scope: :section do |f| %>
+        <div class="modal-body">
+          <!-- Course Selection -->
+          <div class="mb-3">
+            <%= f.label :course_id, "Course", class: "form-label fw-bold" %>
+            <%= f.select :course_id, 
+                @courses.map { |c| ["#{c.subject} #{c.catalog_number} - #{c.title}", c.id] },
+                { prompt: "Select a course..." },
+                { class: "form-select", required: true } %>
+            <div class="form-text">Choose the course for this section</div>
+          </div>
+
+          <!-- Section Number -->
+          <div class="mb-3">
+            <%= f.label :section_number, "Section Number", class: "form-label fw-bold" %>
+            <%= f.text_field :section_number, 
+                class: "form-control", 
+                placeholder: "e.g., 001, 002, H01",
+                required: true %>
+            <div class="form-text">Enter the section identifier</div>
+          </div>
+
+          <!-- Semester Selection -->
+          <div class="mb-3">
+            <%= f.label :semester_id, "Semester", class: "form-label fw-bold" %>
+            <%= f.select :semester_id,
+                @semesters.map { |s| [s.name, s.id] },
+                { selected: @semesters.first&.id },
+                { class: "form-select", required: true } %>
+            <div class="form-text">Select the semester for this section</div>
+          </div>
+
+          <!-- Schedule -->
+          <div class="mb-3">
+            <%= f.label :schedule, "Schedule", class: "form-label fw-bold" %>
+            <%= f.text_field :schedule, 
+                class: "form-control", 
+                placeholder: "e.g., MWF 10:20-11:15",
+                required: true %>
+            <div class="form-text">Enter the meeting time and days</div>
+          </div>
+
+          <!-- Graders Required -->
+          <div class="mb-3">
+            <%= f.label :graders_required, "Graders Needed", class: "form-label fw-bold" %>
+            <%= f.number_field :graders_required, 
+                class: "form-control", 
+                value: 1,
+                min: 0,
+                max: 10,
+                required: true %>
+            <div class="form-text">Number of graders needed for this section</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit "Create Section", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -459,6 +459,9 @@
           <% end %>
           <% if user_signed_in? && current_user.admin? %>
             <li class="nav-item">
+              <%= link_to "ADMIN DASHBOARD", admin_dashboard_path, class: "nav-link fw-semibold text-info" %>
+            </li>
+            <li class="nav-item">
               <%= link_to "USER MANAGEMENT", "/admin/users/index", class: "nav-link fw-semibold text-warning" %>
             </li>
             <li class="nav-item">
