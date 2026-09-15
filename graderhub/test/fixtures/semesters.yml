@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
-  start_date: 2025-11-28
-  end_date: 2025-11-28
+autumn:
+  name: Autumn 2025
+  start_date: 2025-08-26
+  end_date: 2025-12-16
 
-two:
-  name: MyString
-  start_date: 2025-11-28
-  end_date: 2025-11-28
+spring:
+  name: Spring 2026
+  start_date: 2026-01-12
+  end_date: 2026-05-05

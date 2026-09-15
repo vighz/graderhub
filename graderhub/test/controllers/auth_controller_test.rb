@@ -1,18 +1,23 @@
 require "test_helper"
 
 class AuthControllerTest < ActionDispatch::IntegrationTest
-  test "should get login" do
-    get auth_login_url
+  test "renders the login page" do
+    get new_user_session_url
     assert_response :success
   end
 
-  test "should get signup" do
-    get auth_signup_url
+  test "renders the signup page" do
+    get new_user_registration_url
     assert_response :success
   end
 
-  test "should get reset" do
-    get auth_reset_url
+  test "renders the password reset page" do
+    get new_user_password_url
     assert_response :success
+  end
+
+  test "approved user can sign in" do
+    post user_session_url, params: { user: { email: "student.1@osu.edu", password: "Password123!" } }
+    assert_redirected_to courses_url
   end
 end

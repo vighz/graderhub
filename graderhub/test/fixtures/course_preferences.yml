@@ -1,0 +1,8 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+student_first_choice:
+  application: student_autumn
+  course: software_one
+  preference_rank: 1
+  interest_level: high
+  notes: Enjoyed this course

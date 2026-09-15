@@ -1,13 +1,17 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  course: one
-  semester: one
-  section_number: MyString
-  schedule: MyString
+software_one_autumn:
+  course: software_one
+  semester: autumn
+  section_number: "0010"
+  schedule: MWF 9:10-10:05
+  graders_required: 2
+  graders_assigned: 0
 
-two:
-  course: two
-  semester: two
-  section_number: MyString
-  schedule: MyString
+software_two_spring:
+  course: software_two
+  semester: spring
+  section_number: "0020"
+  schedule: TR 11:10-12:30
+  graders_required: 1
+  graders_assigned: 1

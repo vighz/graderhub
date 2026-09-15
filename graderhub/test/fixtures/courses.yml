@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+software_one:
+  course_number: CSE 2221
+  title: "Software I: Software Components"
+  subject: CSE
+  catalog_number: "2221"
+  campus: col
+  term: "1258"
+
+software_two:
+  course_number: CSE 2231
+  title: "Software II: Software Development and Design"
+  subject: CSE
+  catalog_number: "2231"
+  campus: col
+  term: "1258"
