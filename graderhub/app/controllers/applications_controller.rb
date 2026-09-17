@@ -3,9 +3,11 @@
 # Admins and instructors can view all applications and approve/reject them
 class ApplicationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_application, only: [:show, :edit, :update, :destroy]
+  before_action :set_application, only: [:show, :edit, :update, :destroy, :approve, :reject]
   before_action :authorize_student_or_admin, only: [:new, :create]
+  before_action :authorize_viewer, only: [:show]
   before_action :authorize_owner_or_admin, only: [:edit, :update, :destroy]
+  before_action :authorize_reviewer, only: [:approve, :reject]
   
   # GET /applications
   # Students see their own applications, admins and instructors see all
@@ -102,9 +104,6 @@ class ApplicationsController < ApplicationController
   
   # PATCH /applications/1/approve (Admin and Instructor only)
   def approve
-    @application = Application.find(params[:id])
-    authorize_admin!
-    
     if @application.approve!
       redirect_to applications_path, notice: "Application for #{@application.user.name} has been approved."
     else
@@ -114,9 +113,6 @@ class ApplicationsController < ApplicationController
   
   # PATCH /applications/1/reject (Admin and Instructor only)
   def reject
-    @application = Application.find(params[:id])
-    authorize_admin!
-    
     if @application.reject!
       redirect_to applications_path, notice: "Application for #{@application.user.name} has been rejected."
     else
@@ -149,10 +145,23 @@ class ApplicationsController < ApplicationController
     end
   end
   
-  def authorize_admin!
-    unless current_user.admin? || current_user.instructor?
-      redirect_to root_path, alert: "Only administrators and instructors can perform this action."
-    end
+  # Applicants can see their own application; staff can see all of them
+  def authorize_viewer
+    return if @application.user == current_user || staff?
+
+    redirect_to applications_path, alert: "You are not authorized to view that application."
+  end
+
+  # Only staff may change an application's status. Running this as a before_action
+  # halts the request, so a student can never reach approve!/reject!
+  def authorize_reviewer
+    return if staff?
+
+    redirect_to applications_path, alert: "Only administrators and instructors can perform this action."
+  end
+
+  def staff?
+    current_user.admin? || current_user.instructor?
   end
   
   # Create course preferences from form data
