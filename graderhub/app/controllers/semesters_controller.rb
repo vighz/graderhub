@@ -1,4 +1,6 @@
 class SemestersController < ApplicationController
+  before_action :authenticate_user!
+  before_action :require_admin
   before_action :set_semester, only: [:show, :edit, :update, :destroy]
 
   def index
