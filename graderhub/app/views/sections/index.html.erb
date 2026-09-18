@@ -1,8 +1,10 @@
 <h1>Sections for <%= @course.course_number %> - <%= @course.title %></h1>
 
-<p>
-  <%= link_to "Add New Section", new_course_section_path(@course), class: "btn btn-primary" %>
-</p>
+<% if current_user.admin? %>
+  <p>
+    <%= link_to "Add New Section", new_course_section_path(@course), class: "btn btn-primary" %>
+  </p>
+<% end %>
 
 <table class="table table-bordered">
   <thead>
@@ -23,12 +25,14 @@
 
         <td>
           <%= link_to "Show", course_section_path(@course, section), class: "btn btn-sm btn-info" %>
-          <%= link_to "Edit", edit_course_section_path(@course, section), class: "btn btn-sm btn-warning" %>
-          <%= link_to "Delete",
-                course_section_path(@course, section),
-                method: :delete,
-                data: { confirm: "Are you sure?" },
-                class: "btn btn-sm btn-danger" %>
+          <% if current_user.admin? %>
+            <%= link_to "Edit", edit_course_section_path(@course, section), class: "btn btn-sm btn-warning" %>
+            <%= button_to "Delete",
+                  course_section_path(@course, section),
+                  method: :delete,
+                  form: { class: "d-inline", data: { turbo_confirm: "Delete this section?" } },
+                  class: "btn btn-sm btn-danger" %>
+          <% end %>
         </td>
       </tr>
     <% end %>

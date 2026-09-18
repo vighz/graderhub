@@ -1,0 +1,21 @@
+<% content_for :title, "Section #{@section.section_number}" %>
+
+<div class="container my-4" style="max-width: 720px;">
+  <%= link_to "Back to sections", course_sections_path(@course), class: "btn btn-link px-0 mb-2" %>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4"><%= @course.course_number %>: <%= @course.title %></h1>
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Section</dt>
+        <dd class="col-sm-8"><%= @section.section_number %></dd>
+        <dt class="col-sm-4">Semester</dt>
+        <dd class="col-sm-8"><%= @section.semester&.name %></dd>
+        <dt class="col-sm-4">Schedule</dt>
+        <dd class="col-sm-8"><%= @section.schedule %></dd>
+        <dt class="col-sm-4">Graders</dt>
+        <dd class="col-sm-8"><%= @section.graders_assigned %> of <%= @section.graders_required %> assigned</dd>
+      </dl>
+    </div>
+  </div>
+</div>

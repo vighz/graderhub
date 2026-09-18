@@ -37,6 +37,22 @@ class SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to course_sections_url(@course)
   end
 
+  test "signed in users can browse sections" do
+    sign_in users(:student)
+    get course_sections_url(@course)
+    assert_response :success
+    get course_section_url(@course, @section)
+    assert_response :success
+  end
+
+  test "admin can open the new and edit forms" do
+    sign_in users(:admin)
+    get new_course_section_url(@course)
+    assert_response :success
+    get edit_course_section_url(@course, @section)
+    assert_response :success
+  end
+
   test "admin can delete a section" do
     sign_in users(:admin)
     assert_difference("Section.count", -1) do

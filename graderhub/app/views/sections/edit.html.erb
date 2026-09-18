@@ -1,2 +1,6 @@
-<h1>Sections#edit</h1>
-<p>Find me in app/views/sections/edit.html.erb</p>
+<% content_for :title, "Edit Section" %>
+
+<div class="container my-4" style="max-width: 720px;">
+  <h1 class="h3 mb-3">Edit section <%= @section.section_number %> of <%= @course.course_number %></h1>
+  <%= render "form", course: @course, section: @section %>
+</div>

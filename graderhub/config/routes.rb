@@ -1,12 +1,6 @@
 # Rails application routes configuration
 # This file defines all the URL patterns and maps them to controller actions
 Rails.application.routes.draw do
-  get "sections/index"
-  get "sections/new"
-  get "sections/create"
-  get "sections/edit"
-  get "sections/update"
-  get "sections/destroy"
   # Devise routes with custom controllers
   devise_for :users, skip: [:sessions, :registrations, :passwords], controllers: {
     registrations: 'registrations',
