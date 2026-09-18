@@ -59,6 +59,16 @@ module Admin
       end
     end
 
+    # PATCH /admin/sections/:id/update_graders_required (JSON, used by the inline editor)
+    def update_graders_required
+      @section = Section.find(params[:id])
+      if @section.update(graders_required: params[:graders_required])
+        render json: { success: true, message: 'Graders required updated successfully' }
+      else
+        render json: { success: false, errors: @section.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
     private
 
     def require_admin!
@@ -69,15 +79,6 @@ module Admin
 
     def calculate_sections_needing_graders
       Section.needing_graders.count
-    end
-    
-    def update_graders_required
-      @section = Section.find(params[:id])
-      if @section.update(graders_required: params[:graders_required])
-        render json: { success: true, message: 'Graders required updated successfully' }
-      else
-        render json: { success: false, errors: @section.errors.full_messages }, status: :unprocessable_entity
-      end
     end
     
     def section_params
