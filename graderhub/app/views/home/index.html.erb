@@ -40,9 +40,11 @@
            View Courses
         </a>
 
-    <%= link_to 'Reload Database (Admin)', reload_courses_path, method: :post,
-      data: { turbo_method: :post, confirm: 'Are you sure you want to reload the course catalog from OSU API? This will replace current data.' },
-      style: 'background-color: #008000; color:white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;' %>
+    <% if current_user&.admin? %>
+      <%= link_to 'Reload Database (Admin)', reload_courses_path,
+        data: { turbo_method: :post, turbo_confirm: 'Are you sure you want to reload the course catalog from OSU API? This will replace current data.' },
+        style: 'background-color: #008000; color:white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;' %>
+    <% end %>
 
       </div>
     </section>

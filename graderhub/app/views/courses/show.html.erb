@@ -11,9 +11,8 @@
         <% if current_user&.admin? %>
           <div class="btn-group" role="group">
             <%= link_to 'Edit', edit_course_path(@course), class: 'btn btn-osu-red' %>
-            <%= link_to 'Delete', course_path(@course), method: :delete,
-                        confirm: 'Are you sure?', class: 'btn btn-outline-danger',
-                        data: { turbo_method: :delete } %>
+            <%= link_to 'Delete', course_path(@course), class: 'btn btn-outline-danger',
+                        data: { turbo_method: :delete, turbo_confirm: 'Delete this course? Its sections will be removed too.' } %>
           </div>
         <% end %>
       </div>
@@ -139,10 +138,8 @@
               <div class="d-grid gap-2">
                 <%= link_to 'Edit Course', edit_course_path(@course), class: 'btn btn-osu-red' %>
                 <%= link_to 'Duplicate Course', new_course_path(duplicate_from: @course.id), class: 'btn btn-outline-secondary' %>
-                <%= link_to 'Delete Course', course_path(@course), method: :delete,
-                            confirm: 'Are you sure you want to delete this course?',
-                            class: 'btn btn-outline-danger',
-                            data: { turbo_method: :delete } %>
+                <%= link_to 'Delete Course', course_path(@course), class: 'btn btn-outline-danger',
+                            data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this course?' } %>
               </div>
             </div>
           </div>
