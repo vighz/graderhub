@@ -17,38 +17,40 @@ class OsuApiService
   #   campus: OSU campus code ('col' for Columbus, 'lim' for Lima, etc.)
   #   term: Academic term code ('1244' for Summer 2024, '1252' for Spring 2025, etc.)
   # Returns: Number of courses created
-  def self.reload_courses(campus: 'col', term: '1244')
-    # Clear existing data in correct order to avoid foreign key constraints
-    # Must delete dependent records before courses
-    # Note: With proper associations (has_many :dependent), Rails will handle cascading
-    # but we explicitly delete to ensure clean state
-    Assignment.destroy_all
-    Section.destroy_all  # Must be before Course since sections belong_to course
-    CoursePreference.destroy_all  # Must be before both Application and Course
-    Recommendation.where.not(course_id: nil).update_all(course_id: nil)  # Nullify course references
-    Course.destroy_all
-    
-    # Fetch CSE courses from OSU API using provided campus and term
+  def self.reload_courses(campus: 'col', term: '1258')
+    # Fetch first: if the API is down or returns nothing, the current catalog stays intact
     courses_data = fetch_cse_courses(campus: campus, term: term)
-    
-    # Process each course from API data and save to database
-    courses_created = 0
+    if courses_data.empty?
+      raise "The OSU API returned no CSE courses for campus '#{campus}' and term '#{term}'. The existing catalog was kept."
+    end
+
     errors = []
-    
-    courses_data.each do |course_data|
-      begin
+    courses_created = 0
+
+    # Swap the catalog inside one transaction so a failure part way through rolls everything back
+    ActiveRecord::Base.transaction do
+      # Clear dependent records before courses to satisfy foreign key constraints
+      Assignment.destroy_all
+      Section.destroy_all
+      CoursePreference.destroy_all
+      Recommendation.where.not(course_id: nil).update_all(course_id: nil)
+      Course.destroy_all
+
+      courses_data.each do |course_data|
         create_course_from_api_data(course_data)
-        courses_created += 1
       rescue StandardError => e
         errors << "Error processing course: #{e.message}"
       end
+
+      courses_created = Course.count
+      if courses_created.zero?
+        raise "None of the courses returned by the OSU API could be saved. The existing catalog was kept."
+      end
     end
-    
-    # Return count of courses successfully created
-    Course.count
+
     Rails.logger.info "Successfully created #{courses_created} courses from API"
     Rails.logger.warn "Errors: #{errors.join(', ')}" if errors.any?
-    
+
     courses_created
   end
 
