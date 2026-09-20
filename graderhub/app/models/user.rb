@@ -1,4 +1,7 @@
 class User < ApplicationRecord
+  # Raised when a recommendation targets an email that belongs to an instructor or admin
+  class NotAStudentError < StandardError; end
+
   # Include default devise modules
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
@@ -34,10 +37,9 @@ class User < ApplicationRecord
     user = find_by(email: email)
     
     if user
-      # If user exists but isn't a student, update to student role
-      if user.role != 'student'
-        user.update(role: 'student', approved: true)
-      end
+      # Never change the role of an existing instructor or admin account
+      raise NotAStudentError, "#{email} belongs to a staff account and cannot be recommended as a student" unless user.student?
+
       return user
     end
     

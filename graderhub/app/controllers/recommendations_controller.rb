@@ -68,6 +68,10 @@ class RecommendationsController < ApplicationController
         # Validation errors: re-render form
         render :new, status: :unprocessable_entity
       end
+    rescue User::NotAStudentError => e
+      # The email belongs to an instructor or admin; leave that account untouched
+      @recommendation.errors.add(:base, e.message)
+      render :new, status: :unprocessable_entity
     rescue ActiveRecord::RecordInvalid => e
       # Handle errors from student creation
       @recommendation.errors.add(:base, "Error creating student record: #{e.message}")
