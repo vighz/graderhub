@@ -161,7 +161,7 @@ puts "\n✓ Creating sample applications..."
 
 app1 = Application.create!(
   user: students[0],
-  term: 'Spring 2025',
+  term: '1252',
   status: 'pending',
   available_hours: 20,
   gpa: 3.85,
@@ -177,7 +177,7 @@ CoursePreference.create!(application: app1, course: course2, preference_rank: 2,
 
 app2 = Application.create!(
   user: students[1],
-  term: 'Spring 2025',
+  term: '1252',
   status: 'approved',
   available_hours: 15,
   gpa: 3.92,
@@ -189,7 +189,7 @@ app2 = Application.create!(
 )
 app3 = Application.create!(
   user: students[2],
-  term: 'Spring 2025',
+  term: '1252',
   status: 'pending',
   available_hours: 10,
   gpa: 3.45,

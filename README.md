@@ -417,8 +417,10 @@ GraderHub integrates with OSU's Class Search API to maintain up-to-date course i
 | Code | Semester | Year |
 |------|----------|------|
 | 1258 | Autumn   | 2025 |
-| 1252 | Summer   | 2025 |
-| 1248 | Spring   | 2025 |
+| 1254 | Summer   | 2025 |
+| 1252 | Spring   | 2025 |
+
+The last digit is the season (2 = Spring, 4 = Summer, 8 = Autumn) and the middle two digits are the year.
 
 ### OSU Directory Verification
 

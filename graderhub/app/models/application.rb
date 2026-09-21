@@ -9,6 +9,11 @@ class Application < ApplicationRecord
   
   # Constants
   VALID_YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate'].freeze
+
+  # OSU term codes are "1" + two-digit year + a season digit (2 = Spring, 4 = Summer, 8 = Autumn),
+  # so 1258 is Autumn 2025 and 1252 is Spring 2025
+  TERM_SEASONS = { '2' => 'Spring', '4' => 'Summer', '8' => 'Autumn' }.freeze
+  OPEN_TERMS = %w[1258 1254 1252].freeze
   
   # Validations
   validates :status, presence: true, inclusion: { in: %w[pending approved rejected] }
@@ -61,15 +66,23 @@ class Application < ApplicationRecord
     "#{user.name} - #{term_name}"
   end
   
+  # Human-readable label for an OSU term code, e.g. "1258" => "Autumn 2025"
+  def self.term_label(code)
+    code = code.to_s
+    season = TERM_SEASONS[code[-1]]
+    return code unless season && code.match?(/\A1\d{3}\z/)
+
+    "#{season} #{2000 + code[1, 2].to_i}"
+  end
+
+  # [label, code] pairs for term select boxes
+  def self.term_options
+    OPEN_TERMS.map { |code| [term_label(code), code] }
+  end
+
   # Human-readable term name
   def term_name
-    case term
-    when '1258' then 'Autumn 2025'
-    when '1252' then 'Summer 2025'
-    when '1248' then 'Spring 2025'
-    when '1244' then 'Spring 2024'
-    else term
-    end
+    self.class.term_label(term)
   end
   
   private

@@ -227,7 +227,7 @@
                           </small>
                         <% end %>
                       </td>
-                      <td class="px-3"><%= application.term %></td>
+                      <td class="px-3"><%= application.term_name %></td>
                       <td class="px-3">
                         <span class="badge <%= application.gpa >= 3.5 ? 'bg-success' : application.gpa >= 3.0 ? 'bg-info' : 'bg-secondary' %>">
                           <%= number_with_precision(application.gpa, precision: 2) %>
