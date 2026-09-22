@@ -100,6 +100,8 @@
             
             <div id="course-preferences">
               <% (1..5).each do |rank| %>
+                <% pref = @preferences_by_rank[rank] %>
+                <% chosen_number = pref&.course&.course_number %>
                 <div class="row mb-3 align-items-end">
                   <div class="col-md-1">
                     <label class="form-label"><strong><%= rank %>.</strong></label>
@@ -111,8 +113,7 @@
                       <% @available_courses.group_by(&:course_level).sort.each do |level, courses| %>
                         <optgroup label="<%= level %>000-level courses">
                           <% courses.each do |course| %>
-                            <option value="<%= course.id %>" 
-                              <%= 'selected' if @application.persisted? && @application.course_preferences.find_by(preference_rank: rank)&.course_id == course.id %>>
+                            <option value="<%= course.id %>" <%= 'selected' if chosen_number == course.course_number %>>
                               <%= course.display_name %>
                             </option>
                           <% end %>
@@ -123,15 +124,13 @@
                   <div class="col-md-3">
                     <label class="form-label">Interest Level</label>
                     <select name="course_preferences[][interest_level]" class="form-select">
-                      <option value="high">High</option>
-                      <option value="medium" selected>Medium</option>
-                      <option value="low">Low</option>
+                      <%= options_for_select([['High', 'high'], ['Medium', 'medium'], ['Low', 'low']], pref&.interest_level || 'medium') %>
                     </select>
                   </div>
                   <div class="col-md-3">
                     <input type="hidden" name="course_preferences[][preference_rank]" value="<%= rank %>">
                     <label class="form-label">Notes (Optional)</label>
-                    <input type="text" name="course_preferences[][notes]" class="form-control" placeholder="Why this course?">
+                    <input type="text" name="course_preferences[][notes]" class="form-control" placeholder="Why this course?" value="<%= pref&.notes %>">
                   </div>
                 </div>
               <% end %>

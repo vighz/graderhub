@@ -50,6 +50,65 @@ class ApplicationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "edit form keeps saved interest level and notes" do
+    sign_in users(:student)
+    get edit_application_url(@application)
+
+    assert_response :success
+    assert_select "select[name='course_preferences[][interest_level]'] option[selected][value='high']", 1
+    assert_select "input[name='course_preferences[][notes]'][value='Enjoyed this course']", 1
+  end
+
+  test "updating an application keeps preference details" do
+    sign_in users(:student)
+    patch application_url(@application), params: {
+      application: { available_hours: 12 },
+      course_preferences: [
+        { course_id: courses(:software_one).id, preference_rank: 1, interest_level: "high", notes: "Enjoyed this course" },
+        { course_id: "", preference_rank: 2, interest_level: "medium", notes: "" }
+      ]
+    }
+
+    assert_redirected_to application_url(@application)
+    preference = @application.reload.course_preferences.sole
+    assert_equal "high", preference.interest_level
+    assert_equal 12, @application.available_hours
+  end
+
+  test "picking the same course twice saves nothing and shows the error" do
+    sign_in users(:other_student)
+    course = courses(:software_two)
+
+    assert_no_difference(["Application.count", "CoursePreference.count"]) do
+      post applications_url, params: {
+        application: { term: "1258", available_hours: 8 },
+        course_preferences: [
+          { course_id: course.id, preference_rank: 1, interest_level: "high" },
+          { course_id: course.id, preference_rank: 2, interest_level: "low" }
+        ]
+      }
+    end
+    assert_response :unprocessable_entity
+    assert_match "already added to this application", response.body
+    assert_select "form[action='#{applications_path}']"
+  end
+
+  test "student can submit an application with ranked courses" do
+    sign_in users(:other_student)
+
+    assert_difference("Application.count", 1) do
+      assert_difference("CoursePreference.count", 2) do
+        post applications_url, params: {
+          application: { term: "1258", available_hours: 8 },
+          course_preferences: [
+            { course_id: courses(:software_two).id, preference_rank: 1, interest_level: "high" },
+            { course_id: courses(:software_one).id, preference_rank: 2, interest_level: "low" }
+          ]
+        }
+      end
+    end
+  end
+
   test "instructor can view any application" do
     sign_in users(:instructor)
     get application_url(@application)

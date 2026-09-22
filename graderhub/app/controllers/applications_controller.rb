@@ -44,37 +44,24 @@ class ApplicationsController < ApplicationController
     
     @application = current_user.applications.build
     @application.term = term
-    # Get unique courses by course_number to avoid duplicates from multiple semesters
-    @available_courses = Course.where(subject: 'CSE')
-                               .select('DISTINCT course_number, catalog_number, title, subject, id')
-                               .group(:course_number)
-                               .order(:catalog_number)
+    load_form_data
   end
   
   # GET /applications/1/edit
   # Form to edit an existing application
   def edit
-    # Get unique courses by course_number to avoid duplicates from multiple semesters
-    @available_courses = Course.where(subject: 'CSE')
-                               .select('DISTINCT course_number, catalog_number, title, subject, id')
-                               .group(:course_number)
-                               .order(:catalog_number)
+    load_form_data
   end
   
   # POST /applications
   # Create a new application with course preferences
   def create
     @application = current_user.applications.build(application_params)
-    
-    if @application.save
-      # Create course preferences if provided
-      if params[:course_preferences].present?
-        create_course_preferences
-      end
-      
+
+    if save_with_preferences { @application.save }
       redirect_to @application, notice: 'Application was successfully submitted.'
     else
-      @available_courses = Course.where(subject: 'CSE').order(:catalog_number)
+      load_form_data(from_params: true)
       render :new, status: :unprocessable_entity
     end
   end
@@ -82,15 +69,10 @@ class ApplicationsController < ApplicationController
   # PATCH/PUT /applications/1
   # Update an existing application
   def update
-    if @application.update(application_params)
-      # Update course preferences if provided
-      if params[:course_preferences].present?
-        update_course_preferences
-      end
-      
+    if save_with_preferences { @application.update(application_params) }
       redirect_to @application, notice: 'Application was successfully updated.'
     else
-      @available_courses = Course.where(subject: 'CSE').order(:catalog_number)
+      load_form_data(from_params: true)
       render :edit, status: :unprocessable_entity
     end
   end
@@ -164,28 +146,56 @@ class ApplicationsController < ApplicationController
     current_user.admin? || current_user.instructor?
   end
   
-  # Create course preferences from form data
-  def create_course_preferences
-    return unless params[:course_preferences].present?
-    
-    params[:course_preferences].each do |pref_data|
-      next if pref_data[:course_id].blank? || pref_data[:course_id].empty?
-      
-      @application.course_preferences.create(
-        course_id: pref_data[:course_id],
-        preference_rank: pref_data[:preference_rank],
-        interest_level: pref_data[:interest_level] || 'medium',
-        notes: pref_data[:notes]
-      )
+  # Saves the application and its ranked course preferences together. If any preference is
+  # invalid (for example the same course picked twice) nothing is saved and the error is shown.
+  def save_with_preferences
+    saved = ActiveRecord::Base.transaction do
+      raise ActiveRecord::Rollback unless yield
+
+      if params.key?(:course_preferences)
+        @application.course_preferences.destroy_all
+        submitted_preferences.each do |attrs|
+          preference = @application.course_preferences.build(attrs)
+          next if preference.save
+
+          @application.errors.add(:base, "Course choice #{attrs[:preference_rank]}: #{preference.errors.full_messages.to_sentence}")
+          raise ActiveRecord::Rollback
+        end
+      end
+      true
+    end
+    saved || false
+  end
+
+  # Course preference rows from the form, skipping ranks left blank
+  def submitted_preferences
+    Array(params[:course_preferences]).filter_map do |pref|
+      next if pref[:course_id].blank?
+
+      {
+        course_id: pref[:course_id],
+        preference_rank: pref[:preference_rank],
+        interest_level: pref[:interest_level].presence || 'medium',
+        notes: pref[:notes]
+      }
     end
   end
-  
-  # Update course preferences from form data
-  def update_course_preferences
-    # Remove existing preferences
-    @application.course_preferences.destroy_all
-    
-    # Create new preferences
-    create_course_preferences
+
+  def load_form_data(from_params: false)
+    @available_courses = available_courses
+    @preferences_by_rank =
+      if from_params
+        submitted_preferences.to_h { |attrs| [attrs[:preference_rank].to_i, CoursePreference.new(attrs)] }
+      else
+        @application.course_preferences.includes(:course).index_by(&:preference_rank)
+      end
+  end
+
+  # One entry per CSE course, even when the catalog holds a row for every section
+  def available_courses
+    Course.where(subject: 'CSE')
+          .select('MIN(id) AS id, course_number, catalog_number, title, subject')
+          .group(:course_number, :catalog_number, :title, :subject)
+          .order(:catalog_number)
   end
 end
