@@ -5,8 +5,9 @@ require "minitest/mock"
 
 module ActiveSupport
   class TestCase
-    # Run tests in parallel with specified workers
-    parallelize(workers: :number_of_processors)
+    # Run tests in parallel with specified workers. Process forking is unavailable on Windows,
+    # so the suite runs serially there.
+    parallelize(workers: :number_of_processors) if Process.respond_to?(:fork)
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all

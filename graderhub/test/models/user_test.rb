@@ -1,7 +1,25 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  def build_user(role, **attrs)
+    User.new(email: "new.#{rand(10_000)}@osu.edu", password: "Password123!", role: role, **attrs)
+  end
+
+  test "students are approved automatically" do
+    user = build_user(:student)
+    user.save!
+    assert user.approved?
+  end
+
+  test "instructors wait for approval by default" do
+    user = build_user(:instructor)
+    user.save!
+    assert_not user.approved?
+  end
+
+  test "an explicit approval is kept" do
+    user = build_user(:instructor, approved: true)
+    user.save!
+    assert user.approved?
+  end
 end

@@ -72,13 +72,9 @@ class User < ApplicationRecord
 
   private
 
-  # Auto-approve students, require approval for instructors and admins
+  # Auto-approve students and hold instructors and admins for review, unless approval was
+  # set explicitly (seed data, admin tooling). Signup never permits the approved attribute.
   def set_approval_status
-    # Only auto-approve if role is explicitly set to student
-    if self.role == "student"
-      self.approved = true
-    else
-      self.approved = false
-    end
+    self.approved = student? if approved.nil?
   end
 end
