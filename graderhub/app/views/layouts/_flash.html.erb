@@ -1,0 +1,15 @@
+<div class="gh-toasts" aria-live="polite" data-turbo-temporary>
+  <% { notice: "success", alert: "danger" }.each do |key, kind| %>
+    <% if (message = flash[key]).present? %>
+      <div class="gh-toast gh-toast-<%= kind %>" role="status"
+           data-controller="toast" data-toast-timeout-value="<%= kind == "danger" ? 7000 : 4500 %>"
+           data-action="mouseenter->toast#pause mouseleave->toast#resume focusin->toast#pause focusout->toast#resume">
+        <i class="bi <%= kind == "success" ? "bi-check-circle-fill" : "bi-exclamation-circle-fill" %>" aria-hidden="true"></i>
+        <div class="gh-toast-body"><%= message %></div>
+        <button type="button" class="gh-toast-close" data-action="toast#dismiss" aria-label="Dismiss notification">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+    <% end %>
+  <% end %>
+</div>

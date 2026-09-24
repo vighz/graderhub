@@ -41,100 +41,14 @@
   </head>
 
   <body>
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #bb0000;">
-    <div class="container">
-      <%= link_to "OSU Grader Portal", root_path, class: "navbar-brand fw-bold" %>
-      
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <%= link_to "VIEW COURSES", courses_path, class: "nav-link fw-semibold" %>
-          </li>
-          <% if user_signed_in? %>
-            <li class="nav-item">
-              <%= link_to "APPLICATIONS", applications_path, class: "nav-link fw-semibold" %>
-            </li>
-          <% end %>
-          <% if user_signed_in? && (current_user.instructor? || current_user.admin?) %>
-            <li class="nav-item">
-              <%= link_to "RECOMMENDATIONS", recommendations_path, class: "nav-link fw-semibold" %>
-            </li>
-          <% end %>
-          <% if user_signed_in? && current_user.admin? %>
-            <li class="nav-item">
-              <%= link_to "ADMIN DASHBOARD", admin_dashboard_path, class: "nav-link fw-semibold text-info" %>
-            </li>
-            <li class="nav-item">
-              <%= link_to "USER MANAGEMENT", "/admin/users/index", class: "nav-link fw-semibold text-warning" %>
-            </li>
-            <li class="nav-item">
-              <%= link_to "RELOAD DATABASE (ADMIN)", reload_courses_path, class: "nav-link fw-semibold text-success", data: { turbo_method: :post, turbo_confirm: "Reload the course catalog from the OSU API? This replaces current course data." } %>
-            </li>
-          <% end %>
-        </ul>
-<ul class="navbar-nav">
-        <% if user_signed_in? %>
-          <li class="nav-item d-flex align-items-center me-3">
-            <span class="text-white">
-              <%= current_user.email %>
-              <span class="badge" style="background-color: <%= current_user.admin? ? '#dc3545' : current_user.instructor? ? '#17a2b8' : '#6c757d' %>; margin-left: 5px;">
-                <%= current_user.role.to_s.titleize %>
-              </span>
-            </span>
-          </li>
-          <!-- Link to change password for logged-in users -->
-          <li class="nav-item">
-            <%= link_to "CHANGE PASSWORD", edit_user_registration_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= button_to "LOGOUT", destroy_user_session_path, method: :delete, class: "btn btn-sm", form: { style: "display: inline; color: black;"} %>
-          </li>
-        <% else %>
-          <li class="nav-item">
-            <%= link_to "LOGIN", new_user_session_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "SIGN UP", new_user_registration_path, class: "nav-link" %>
-          </li>
-          <!-- Password reset link for users who forgot password -->
-          <li class="nav-item">
-            <%= link_to "RESET PASSWORD", new_user_password_path, class: "nav-link" %>
-          </li>
-        <% end %>
-      </ul>
-      </div>
-    </div>
-  </nav>
+  <%= render "layouts/nav" %>
+  <%= render "layouts/flash" %>
 
-  <!-- Flash Messages -->
-  <% if notice %>
-    <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
-      <%= notice %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  <% end %>
-  
-  <% if alert %>
-    <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
-      <%= alert %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  <% end %>
-
-  <!-- Main Content -->
-  <div id="main-content">
+  <main id="main-content" tabindex="-1">
     <%= yield %>
-  </div>
+  </main>
 
-  <!-- Footer -->
-  <footer style="background-color: #333; color: white; text-align: center; padding: 15px;">
-    © 2026 OSU Grader Portal | Built with Ruby on Rails
-  </footer>
+  <%= render "layouts/footer" %>
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
