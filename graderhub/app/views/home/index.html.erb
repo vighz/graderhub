@@ -1,63 +1,125 @@
-<div style="font-family: Arial, sans-serif; margin: 0; background-color: #f9f9f9;">
-  <!-- Header -->
-  <header style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('<%= asset_path('ohio-state.jpg') %>'); background-size: cover; background-position: center; color: white; padding: 150px 20px; text-align: center; position: relative; min-height: 400px; display: flex; align-items: center; justify-content: center;">
-    <div style="max-width: 1200px; margin: 0 auto;">
-      <h1 style="margin: 0; font-size: 4.5em; font-weight: bold; text-shadow: 4px 4px 8px rgba(0,0,0,0.9); color: white; letter-spacing: 2px;">OSU Grader Portal</h1>
-      <p style="margin: 30px 0 0 0; font-size: 1.8em; text-shadow: 3px 3px 6px rgba(0,0,0,0.9); color: white;">Streamlining CSE Grader Assignments at The Ohio State University</p>
-    </div>
-  </header>
+<% content_for :title, "GraderHub: grader hiring without the spreadsheet" %>
 
-  <!-- Main Section -->
-  <main style="max-width: 900px; margin: 50px auto; text-align: center;">
+<section class="gh-hero">
+  <div class="container-xl">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="gh-eyebrow"><span class="gh-dot"></span> Built for the CSE grader cycle at Ohio State</span>
+        <h1 class="gh-hero-title">Staff every section with the right graders.</h1>
+        <p class="gh-hero-lead">
+          Students apply once with ranked course picks, instructors vouch for the people they trust,
+          and admins see exactly which sections still need help.
+        </p>
 
-    <section style="margin-bottom: 40px;">
-      <h2>About This Project</h2>
-      <p style="font-size: 16px; color: #333;">
-        Each semester, the CSE department hires around 60 student graders. OSU Graders Portal makes it easier to match students with the right courses.</p>
-    </section>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <% if !user_signed_in? %>
+            <%= link_to new_user_registration_path, class: "btn btn-primary btn-lg" do %>
+              Apply to grade <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <% end %>
+            <%= link_to "Browse courses", courses_path, class: "btn btn-secondary btn-lg" %>
+          <% elsif current_user.admin? %>
+            <%= link_to admin_dashboard_path, class: "btn btn-primary btn-lg" do %>
+              Open the dashboard <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <% end %>
+            <%= link_to "Review applications", applications_path, class: "btn btn-secondary btn-lg" %>
+          <% elsif current_user.instructor? %>
+            <%= link_to new_recommendation_path, class: "btn btn-primary btn-lg" do %>
+              Recommend a student <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <% end %>
+            <%= link_to "Review applications", applications_path, class: "btn btn-secondary btn-lg" %>
+          <% elsif @latest_application %>
+            <%= link_to application_path(@latest_application), class: "btn btn-primary btn-lg" do %>
+              View my application <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <% end %>
+            <%= link_to "Browse courses", courses_path, class: "btn btn-secondary btn-lg" %>
+          <% else %>
+            <%= link_to new_application_path, class: "btn btn-primary btn-lg" do %>
+              Start my application <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <% end %>
+            <%= link_to "Browse courses", courses_path, class: "btn btn-secondary btn-lg" %>
+          <% end %>
+        </div>
 
-    <!-- Buttons Section -->
-    <section style="margin-bottom: 50px;">
-      <h2>Get Started</h2>
-      <div style="margin-top: 25px;">
-        <a href="/login" 
-           style="background-color: #bb0000; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
-           Login
-        </a>
-
-        <a href="/signup" 
-           style="background-color: #444; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
-           Sign Up
-        </a>
-
-        <a href="/password/reset" 
-           style="background-color: #777; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
-           Reset Password
-        </a>
-
-        <a href="/courses" 
-           style="background-color: #0066cc; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;">
-           View Courses
-        </a>
-
-    <% if current_user&.admin? %>
-      <%= link_to 'Reload Database (Admin)', reload_courses_path,
-        data: { turbo_method: :post, turbo_confirm: 'Are you sure you want to reload the course catalog from OSU API? This will replace current data.' },
-        style: 'background-color: #008000; color:white; padding: 12px 25px; border-radius: 6px; text-decoration: none; margin: 10px;' %>
-    <% end %>
-
+        <dl class="gh-stats">
+          <% [[:open_positions, "open grader spots"], [:sections, "sections tracked"], [:courses, "CSE courses"], [:applications, "applications"]].each do |key, label| %>
+            <div>
+              <dt class="visually-hidden"><%= label %></dt>
+              <dd class="gh-stat-value" data-controller="counter" data-counter-to-value="<%= @stats[key] %>"><%= number_with_delimiter(@stats[key]) %></dd>
+              <dd class="gh-stat-label" aria-hidden="true"><%= label %></dd>
+            </div>
+          <% end %>
+        </dl>
       </div>
-    </section>
 
-    <!-- Info Section -->
-    <section>
-      <h3>Features</h3>
-      <ul style="list-style-type: none; padding: 0; font-size: 16px; color: #333;">
-        <li> Secure Login & Role based Access (Student, Instructor, Admin)</li>
-        <li> API Integration with OSU Courses (CSE Courses Only)</li>
-        <li> Admin-only database reload feature (Campus, Semester, etc.)</li>
-        <li> Course & Section Search with Sorting </li>
-      </ul>
-    </section>
-  </main>
-</div>
+      <div class="col-lg-6">
+        <div class="gh-preview" aria-label="Live staffing preview">
+          <div class="gh-preview-bar">
+            <span></span><span></span><span></span>
+            <div class="gh-preview-title">Staffing overview</div>
+          </div>
+          <div class="gh-preview-body">
+            <% if @preview_sections.any? %>
+              <% @preview_sections.each do |section| %>
+                <% pct = section.graders_required.zero? ? 100 : [(section.graders_assigned * 100.0 / section.graders_required).round, 100].min %>
+                <div class="gh-preview-row">
+                  <div class="d-flex justify-content-between align-items-baseline gap-3">
+                    <div class="text-truncate">
+                      <span class="gh-mono fw-medium"><%= section.course.course_number %></span>
+                      <span class="text-muted small ms-1">Sec <%= section.section_number %></span>
+                    </div>
+                    <% if section.needs_graders? %>
+                      <span class="badge bg-warning">Needs <%= section.graders_needed %></span>
+                    <% else %>
+                      <span class="badge bg-success">Staffed</span>
+                    <% end %>
+                  </div>
+                  <div class="gh-progress mt-2" role="progressbar" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100"
+                       aria-label="<%= section.course.course_number %> staffing">
+                    <div class="gh-progress-fill <%= "is-done" unless section.needs_graders? %>" style="--value: <%= pct %>%"></div>
+                  </div>
+                  <div class="small text-muted mt-1 gh-num">
+                    <%= section.graders_assigned %> of <%= section.graders_required %> graders &middot; <%= section.semester&.name %>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="text-center text-muted py-5">
+                <i class="bi bi-grid-3x3-gap fs-3 d-block mb-2" aria-hidden="true"></i>
+                Sections appear here once an admin adds them.
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="gh-section">
+  <div class="container-xl">
+    <div class="gh-section-head">
+      <h2>One flow, three roles</h2>
+      <p class="text-muted">Everyone sees only what they need, and every decision is tracked in one place.</p>
+    </div>
+
+    <div class="row g-3">
+      <% [
+        { icon: "mortarboard", title: "Students", points: ["Apply once per term", "Rank up to five courses with interest levels", "Track status from pending to approved"] },
+        { icon: "person-check", title: "Instructors", points: ["Endorse strong students in a minute", "Request a grader for a specific section", "Review applicants who picked your course"] },
+        { icon: "kanban", title: "Admins", points: ["See open grader spots per section", "Approve staff accounts and applications", "Sync the catalog from the OSU class API"] }
+      ].each do |role| %>
+        <div class="col-md-4">
+          <div class="gh-feature h-100">
+            <div class="gh-feature-icon"><i class="bi bi-<%= role[:icon] %>" aria-hidden="true"></i></div>
+            <h3><%= role[:title] %></h3>
+            <ul>
+              <% role[:points].each do |point| %>
+                <li><i class="bi bi-check2" aria-hidden="true"></i> <%= point %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
