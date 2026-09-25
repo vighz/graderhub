@@ -1,0 +1,14 @@
+<div class="gh-auth">
+  <div class="gh-auth-card">
+    <div class="gh-auth-head">
+      <%= link_to root_path, class: "gh-auth-logo", aria: { label: "GraderHub home" } do %>
+        <%= render "layouts/logo" %>
+      <% end %>
+      <h1><%= title %></h1>
+      <% if local_assigns[:subtitle] %>
+        <p><%= subtitle %></p>
+      <% end %>
+    </div>
+    <%= yield %>
+  </div>
+</div>

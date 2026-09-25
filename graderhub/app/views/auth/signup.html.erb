@@ -1,85 +1,40 @@
-<div class="auth-wrap">
-  <h1>Sign up</h1>
-  
-  <%= form_for(@user || User.new, as: :user, url: user_registration_path) do |f| %>
-    
-    <% if @user && @user.errors.any? %>
-      <div style="background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
-        <h3 style="margin-top: 0;"><%= pluralize(@user.errors.count, "error") %> prohibited this from being saved:</h3>
-        <ul style="margin-bottom: 0;">
-          <% @user.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-    
-    <div>
-      <%= f.label :email, "OSU Email" %>
-      <%= f.email_field :email, 
-          autofocus: true, 
-          autocomplete: "email",
-          placeholder: "name.#@osu.edu",
-          id: "s-email" %>
-      <small class="form-text text-muted">Format: name.#@osu.edu (e.g., john.123@osu.edu)</small>
-    </div>
-    
-    <div>
-      <%= f.label :role, "Role" %>
-      <%= f.select :role, 
-          options_for_select([
-            ['Student', 'student'],
-            ['Instructor', 'instructor'],
-            ['Admin', 'admin']
-          ], 'student'),
-          {},
-          { id: 'role' } %>
-      <small class="form-text" id="role-help-text" style="color: #6c757d;">
-        <strong>Note:</strong> Student accounts are automatically approved.
-      </small>
-    </div>
-    
-    <div>
-      <%= f.label :password, "Password" %>
-      <%= f.password_field :password, 
-          autocomplete: "new-password",
-          placeholder: "Create password",
-          id: "s-pass" %>
-      <small class="form-text text-muted">(6 characters minimum)</small>
-    </div>
-    
-    <div>
-      <%= f.label :password_confirmation, "Confirm Password" %>
-      <%= f.password_field :password_confirmation, 
-          autocomplete: "new-password",
-          placeholder: "Repeat password",
-          id: "s-pass2" %>
-    </div>
-    
-    <div class="auth-actions">
-      <%= f.submit "Create account", class: "btn btn-primary" %>
-      <%= link_to "Back to login", new_user_session_path, class: "small" %>
-    </div>
-  <% end %>
-</div>
+<% content_for :title, "Create an account | GraderHub" %>
+<% user = @user || User.new %>
+<% user.role ||= "student" %>
 
-<script>
-  // Show/hide approval notice based on selected role
-  document.addEventListener('DOMContentLoaded', function() {
-    const roleSelect = document.getElementById('role');
-    const helpText = document.getElementById('role-help-text');
-    
-    if (roleSelect && helpText) {
-      roleSelect.addEventListener('change', function() {
-        if (this.value === 'student') {
-          helpText.innerHTML = '<strong>Note:</strong> Student accounts are automatically approved.';
-          helpText.style.color = '#28a745'; // Green
-        } else {
-          const roleTitle = this.value.charAt(0).toUpperCase() + this.value.slice(1);
-          helpText.innerHTML = '<strong>Note:</strong> ' + roleTitle + ' accounts require admin approval before login.';
-          helpText.style.color = '#ffc107'; // Warning yellow
-        }
-      });
-    }
-  });
-</script>
+<%= render layout: "auth/card", locals: { title: "Create your account", subtitle: "Students can apply right away. Staff accounts are reviewed by an admin." } do %>
+  <%= form_for(user, as: :user, url: user_registration_path, html: { class: "gh-auth-form" }) do |f| %>
+    <%= render "auth/errors", record: @user %>
+
+    <div>
+      <%= f.label :email, "OSU email", class: "form-label" %>
+      <%= f.email_field :email, class: "form-control", autofocus: true, autocomplete: "email",
+            placeholder: "name.123@osu.edu", required: true, aria: { describedby: "email-hint" } %>
+      <div class="form-text" id="email-hint">Use the name.# format, for example buckeye.1@osu.edu</div>
+    </div>
+
+    <fieldset data-controller="role-hint">
+      <legend class="form-label">I am a</legend>
+      <div class="gh-role-picker">
+        <% [["student", "mortarboard", "Student"], ["instructor", "person-workspace", "Instructor"], ["admin", "shield-lock", "Admin"]].each do |value, icon, label| %>
+          <label class="gh-role-option">
+            <%= f.radio_button :role, value, class: "visually-hidden", data: { action: "role-hint#update" } %>
+            <i class="bi bi-<%= icon %>" aria-hidden="true"></i>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+      <div class="form-text gh-role-hint" data-role-hint-target="hint" aria-live="polite"
+           data-tone="<%= user.student? ? "ok" : "warn" %>">
+        <%= user.student? ? "Student accounts are approved right away." : "#{user.role.to_s.titleize} accounts need an admin to approve them before you can log in." %>
+      </div>
+    </fieldset>
+
+    <%= render "auth/password_field", f: f, field: :password, label: "Password", autocomplete: "new-password", hint: "At least 6 characters." %>
+    <%= render "auth/password_field", f: f, field: :password_confirmation, label: "Confirm password", autocomplete: "new-password" %>
+
+    <%= f.submit "Create account", class: "btn btn-primary w-100" %>
+  <% end %>
+
+  <p class="gh-auth-alt">Already have an account? <%= link_to "Log in", new_user_session_path %></p>
+<% end %>

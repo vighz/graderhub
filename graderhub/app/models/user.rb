@@ -18,6 +18,7 @@ class User < ApplicationRecord
   has_many :recommendations_as_student, class_name: 'Recommendation', foreign_key: 'student_id', dependent: :destroy
 
   # Validations
+  validates :role, presence: true
   validates :email, format: { 
     with: /\A[a-zA-Z]+\.\d+@osu\.edu\z/, 
     message: "must be in name.#@osu.edu format" 

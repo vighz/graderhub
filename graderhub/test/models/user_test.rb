@@ -17,6 +17,12 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.approved?
   end
 
+  test "a role is required" do
+    user = User.new(email: "norole.4@osu.edu", password: "Password123!")
+    assert_not user.valid?
+    assert_includes user.errors[:role], "can't be blank"
+  end
+
   test "an explicit approval is kept" do
     user = build_user(:instructor, approved: true)
     user.save!
