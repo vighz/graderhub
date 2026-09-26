@@ -23,6 +23,24 @@ class CoursesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[data-turbo-method='delete'][data-turbo-confirm]", minimum: 1
   end
 
+  test "results render inside a frame the filter form targets" do
+    get courses_url
+    assert_select "form[data-turbo-frame='course_results'][data-controller='autosubmit']"
+    assert_select "turbo-frame#course_results tbody tr", 2
+  end
+
+  test "search narrows results and highlights the match" do
+    get courses_url(search: "software ii")
+    assert_select "turbo-frame#course_results tbody tr", 1
+    assert_select "turbo-frame#course_results mark", text: "Software II"
+  end
+
+  test "an empty search result explains how to recover" do
+    get courses_url(search: "zzzz")
+    assert_select ".gh-empty h2", text: "No courses found"
+    assert_select ".gh-empty a", text: "clear filters"
+  end
+
   test "non-admins cannot trigger a catalog reload" do
     sign_in users(:student)
     assert_no_difference("Course.count") do

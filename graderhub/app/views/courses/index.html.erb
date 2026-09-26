@@ -1,187 +1,169 @@
-<%# 
-  Courses Index View - Main course catalog browsing page
-  Features implemented:
-  - Course browsing with search and filtering
-  - Admin functions for adding courses and reloading from API
-  - Responsive design with Bootstrap styling
-%>
+<% content_for :title, "Courses | GraderHub" %>
+<% filtered = params[:search].present? || params[:level].present? %>
 
-<%# Set page title for browser tab and layout %>
-<% content_for :title, "Courses" %>
-
-<div class="container mt-4">
-  <div class="row">
-    <div class="col-md-12">
-      <%# Page header with title and admin action buttons %>
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="text-osu-red">Course Catalog</h1>
-        <% if current_user&.admin? %>
-          <div>
-            <%# Admin-only button to manually add new courses %>
-            <%= link_to 'Add New Course', new_course_path, class: 'btn btn-osu-red me-2' %>
-
-            <%# Admin-only button that opens the reload dialog (campus and term picker) %>
-            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#reloadModal">
-              Reload from OSU API
-            </button>
-          </div>
+<div class="container-xl gh-page">
+  <div class="gh-page-head">
+    <div>
+      <h1>Course catalog</h1>
+      <p class="text-muted mb-0">Browse CSE courses and the sections that need graders.</p>
+    </div>
+    <% if current_user&.admin? %>
+      <div class="d-flex gap-2">
+        <%= link_to new_course_path, class: "btn btn-secondary" do %>
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Course
         <% end %>
+        <%# Opens the reload dialog (campus and term picker) %>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#reloadModal">
+          <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Reload from OSU API
+        </button>
       </div>
+    <% end %>
+  </div>
 
-      <%# Search and Filter Section - Allows users to browse courses efficiently %>
-      <div class="card mb-4">
-        <div class="card-body">
-          <%# Search form that submits via GET to maintain URL parameters %>
-          <%= form_with url: courses_path, method: :get, local: true, class: "row g-3" do |f| %>
-            
-            <%# Text search input - searches course number and title %>
-            <div class="col-md-4">
-              <%= f.text_field :search, placeholder: "Search courses...", 
-                               value: params[:search], class: "form-control" %>
-            </div>
-            
-            <%# Level filter dropdown - filters by course level (1xxx, 2xxx, etc.) %>
-            <div class="col-md-3">
-              <%= f.select :level, options_for_select([['All Levels', '']] + 
-                           @course_levels.map { |level| ["#{level}xxx Level", level] }, 
-                           params[:level]), {}, { class: "form-select" } %>
-            </div>
-            <div class="col-md-3">
-              <%= f.select :sort, options_for_select([
-                    ['Default', ''],
-                    ['Course Number', 'course_number'],
-                    ['Title', 'title'],
-                    ['Level', 'level']
-                  ], params[:sort]), {}, { class: "form-select" } %>
-            </div>
-            <div class="col-md-2">
-              <%= f.submit "Filter", class: "btn btn-osu-red w-100" %>
-            </div>
-          <% end %>
+  <%# Filters submit into the results frame as you type, so the page never fully reloads %>
+  <%= form_with url: courses_path, method: :get, class: "gh-filterbar",
+        data: { controller: "autosubmit", turbo_frame: "course_results", turbo_action: "advance",
+                action: "keydown@window->autosubmit#focusSearch" } do |f| %>
+    <div class="gh-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <%= f.search_field :search, value: params[:search], class: "form-control", placeholder: "Search by number or title",
+            autocomplete: "off", aria: { label: "Search courses" },
+            data: { autosubmit_target: "search", action: "input->autosubmit#debounced keydown.esc->autosubmit#clear" } %>
+      <kbd class="gh-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <%= f.select :level, options_for_select([["All levels", ""]] + @course_levels.map { |level| ["#{level}000 level", level] }, params[:level]),
+          {}, { class: "form-select", aria: { label: "Course level" }, data: { action: "change->autosubmit#submit" } } %>
+    <%= f.select :sort, options_for_select([["Sort: default", ""], ["Course number", "course_number"], ["Title", "title"], ["Level", "level"]], params[:sort]),
+          {}, { class: "form-select", aria: { label: "Sort order" }, data: { action: "change->autosubmit#submit" } } %>
+    <noscript><%= f.submit "Filter", class: "btn btn-primary" %></noscript>
+  <% end %>
+
+  <%= turbo_frame_tag "course_results", data: { turbo_action: "advance" }, class: "gh-frame" do %>
+    <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+      <span class="gh-num">
+        <%= pluralize(@courses.total_count, "course") %><%= " matching your filters" if filtered %>
+      </span>
+      <% if filtered %>
+        <%= link_to "Clear filters", courses_path, data: { turbo_frame: "_top" } %>
+      <% end %>
+    </div>
+
+    <div class="card">
+      <% if @courses.any? %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle gh-table">
+            <thead>
+              <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Title</th>
+                <th scope="col">Section</th>
+                <th scope="col" class="text-end">Credits</th>
+                <th scope="col">Schedule</th>
+                <th scope="col">Instructor</th>
+                <th scope="col">Enrollment</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @courses.each do |course| %>
+                <tr>
+                  <td class="text-nowrap">
+                    <span class="gh-mono fw-medium"><%= highlight(course.course_number, params[:search].to_s.strip) %></span>
+                    <% if course.class_number.present? %>
+                      <div class="small text-muted">Class #<%= course.class_number %></div>
+                    <% end %>
+                  </td>
+                  <td>
+                    <%= link_to course_path(course), class: "gh-row-link", data: { turbo_frame: "_top" } do %>
+                      <%= highlight(course.title, params[:search].to_s.strip) %>
+                    <% end %>
+                    <% if course.instruction_mode.present? %>
+                      <div class="small text-muted"><%= course.instruction_mode %></div>
+                    <% end %>
+                  </td>
+                  <td class="gh-mono"><%= course.section.presence || content_tag(:span, "TBA", class: "text-muted") %></td>
+                  <td class="text-end gh-num"><%= course.credits.presence || content_tag(:span, "TBA", class: "text-muted") %></td>
+                  <td class="text-nowrap">
+                    <% if course.days.present? && course.start_time.present? %>
+                      <div><%= course.days %> <span class="text-muted"><%= course.start_time %>&ndash;<%= course.end_time %></span></div>
+                      <% if course.location.present? %><div class="small text-muted"><%= course.location %></div><% end %>
+                    <% else %>
+                      <span class="text-muted">TBA</span>
+                    <% end %>
+                  </td>
+                  <td><%= course.instructor.presence || content_tag(:span, "TBA", class: "text-muted") %></td>
+                  <td style="min-width: 8rem;">
+                    <% if course.enrollment_total.present? && course.enrollment_capacity.to_i.positive? %>
+                      <% pct = [(course.enrollment_total * 100.0 / course.enrollment_capacity).round, 100].min %>
+                      <div class="d-flex justify-content-between small gh-num">
+                        <span><%= course.enrollment_total %>/<%= course.enrollment_capacity %></span>
+                        <% if course.waitlist_total.to_i.positive? %><span class="text-warning">+<%= course.waitlist_total %> wait</span><% end %>
+                      </div>
+                      <div class="gh-progress gh-progress-sm mt-1"><div class="gh-progress-fill <%= pct >= 100 ? "is-full" : "is-neutral" %>" style="--value: <%= pct %>%"></div></div>
+                    <% else %>
+                      <span class="text-muted">Not reported</span>
+                    <% end %>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <%= link_to "View", course_path(course), class: "btn btn-secondary btn-sm", data: { turbo_frame: "_top" } %>
+                    <% if current_user&.admin? %>
+                      <div class="dropdown d-inline-block">
+                        <button class="btn btn-secondary btn-sm gh-icon-only" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="More actions for <%= course.course_number %>">
+                          <i class="bi bi-three-dots" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li>
+                            <%= link_to edit_course_path(course), class: "dropdown-item", data: { turbo_frame: "_top" } do %>
+                              <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                            <% end %>
+                          </li>
+                          <li>
+                            <%= link_to course_sections_path(course), class: "dropdown-item", data: { turbo_frame: "_top" } do %>
+                              <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Sections
+                            <% end %>
+                          </li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li>
+                            <%= link_to course_path(course), class: "dropdown-item text-danger",
+                                  data: { turbo_frame: "_top", turbo_method: :delete, turbo_confirm: "Delete #{course.course_number}? Its sections will be removed too." } do %>
+                              <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                            <% end %>
+                          </li>
+                        </ul>
+                      </div>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
         </div>
-      </div>
-
-      <!-- Results Summary -->
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <p class="text-muted mb-0">
-          Showing <%= @courses.count %> of <%= @courses.total_count %> course<%= 's' if @courses.total_count != 1 %>
-          <% if params[:search].present? || params[:level].present? %>
-            <% filters = [] %>
-            <% filters << "search: '#{params[:search]}'" if params[:search].present? %>
-            <% filters << "level: #{params[:level]}xxx" if params[:level].present? %>
-            (filtered by <%= filters.join(', ') %>)
-          <% end %>
-        </p>
-        
-        <% if params[:search].present? || params[:level].present? %>
-          <%= link_to 'Clear Filters', courses_path, class: 'btn btn-sm btn-outline-secondary' %>
-        <% end %>
-      </div>
-
-      <!-- Courses Table -->
-      <div class="card">
-        <div class="card-body">
-          <% if @courses.any? %>
-            <div class="table-responsive">
-              <table class="table table-striped table-hover">
-                <thead class="bg-osu-red text-white">
-                  <tr>
-                    <th>Course</th>
-                    <th>Title</th>
-                    <th>Section</th>
-                    <th>Credits</th>
-                    <th>Schedule</th>
-                    <th>Instructor</th>
-                    <th>Enrollment</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% @courses.each do |course| %>
-                    <tr>
-                      <td>
-                        <strong><%= course.course_number %></strong>
-                        <% if course.class_number.present? %>
-                          <br><small class="text-muted">Class #<%= course.class_number %></small>
-                        <% end %>
-                      </td>
-                      <td>
-                        <%= link_to course.title, course_path(course), class: 'text-decoration-none' %>
-                        <% if course.instruction_mode.present? %>
-                          <br><small class="text-muted"><%= course.instruction_mode %></small>
-                        <% end %>
-                      </td>
-                      <td>
-                        <%= course.section.present? ? course.section : 'N/A' %>
-                      </td>
-                      <td>
-                        <%= course.credits.present? ? course.credits : 'N/A' %>
-                      </td>
-                      <td>
-                        <% if course.days.present? && course.start_time.present? %>
-                          <%= course.days %><br>
-                          <small><%= course.start_time %> - <%= course.end_time %></small>
-                          <% if course.location.present? %>
-                            <br><small class="text-muted"><%= course.location %></small>
-                          <% end %>
-                        <% else %>
-                          <span class="text-muted">TBA</span>
-                        <% end %>
-                      </td>
-                      <td>
-                        <%= course.instructor.present? ? course.instructor : 'TBA' %>
-                      </td>
-                      <td>
-                        <% if course.enrollment_total.present? && course.enrollment_capacity.present? %>
-                          <%= course.enrollment_total %>/<%= course.enrollment_capacity %>
-                          <% if course.waitlist_total.present? && course.waitlist_total > 0 %>
-                            <br><small class="text-warning">Waitlist: <%= course.waitlist_total %></small>
-                          <% end %>
-                        <% else %>
-                          <span class="text-muted">N/A</span>
-                        <% end %>
-                      </td>
-                      <td>
-                        <div class="btn-group btn-group-sm" role="group">
-                          <%= link_to 'View', course_path(course), class: 'btn btn-outline-primary btn-sm' %>
-                          <% if current_user&.admin? %>
-                            <%= link_to 'Edit', edit_course_path(course), class: 'btn btn-outline-secondary btn-sm' %>
-                            <%= link_to 'Delete', course_path(course), class: 'btn btn-outline-danger btn-sm',
-                                        data: { turbo_method: :delete, turbo_confirm: "Delete #{course.course_number}? Its sections will be removed too." } %>
-                          <% end %>
-                        </div>
-                      </td>
-                    </tr>
-                  <% end %>
-                </tbody>
-              </table>
+      <% else %>
+        <div class="gh-empty">
+          <div class="gh-empty-icon"><i class="bi bi-journal-x" aria-hidden="true"></i></div>
+          <h2>No courses found</h2>
+          <% if filtered %>
+            <p>Nothing matches those filters. Try a different number or title, or <%= link_to "clear filters", courses_path, data: { turbo_frame: "_top" } %>.</p>
+          <% elsif current_user&.admin? %>
+            <p>The catalog is empty. Import it from the OSU class search API to get started.</p>
+            <div class="d-flex justify-content-center gap-2">
+              <%= link_to "Add a new course", new_course_path, class: "btn btn-secondary", data: { turbo_frame: "_top" } %>
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#reloadModal">reload from OSU API</button>
             </div>
           <% else %>
-            <div class="text-center py-5">
-              <h4 class="text-muted">No courses found</h4>
-              <p class="text-muted">
-                <% if params[:search].present? || params[:level].present? %>
-                  Try adjusting your search criteria or <%= link_to 'clear filters', courses_path, class: 'text-osu-red' %>.
-                <% elsif current_user&.admin? %>
-                  <%= link_to 'Add a new course', new_course_path, class: 'btn btn-osu-red' %>
-                  or <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#reloadModal">reload from OSU API</button>.
-                <% else %>
-                  The catalog is empty. Check back once an administrator has loaded courses.
-                <% end %>
-              </p>
-            </div>
+            <p>The catalog is empty. Check back once an administrator has loaded courses.</p>
           <% end %>
-        </div>
-      </div>
-
-      <!-- Pagination -->
-      <% if @courses.total_pages > 1 %>
-        <div class="d-flex justify-content-center mt-4">
-          <%= paginate @courses %>
         </div>
       <% end %>
     </div>
-  </div>
+
+    <% if @courses.total_pages > 1 %>
+      <div class="d-flex justify-content-center mt-4">
+        <%= paginate @courses %>
+      </div>
+    <% end %>
+  <% end %>
 </div>
 
 <!-- Reload Courses Modal -->
