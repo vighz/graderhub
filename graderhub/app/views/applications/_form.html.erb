@@ -1,8 +1,13 @@
-<div class="container mt-4">
+<% content_for :title, "#{@application.persisted? ? 'Edit application' : 'Apply to grade'} | GraderHub" %>
+<div class="container-xl gh-page">
   <div class="row justify-content-center">
-    <div class="col-md-10">
-      <h1><%= @application.persisted? ? 'Edit Application' : 'Submit New Application' %></h1>
-      <p class="text-muted mb-4">Apply for a grading position by filling out this form and selecting your course preferences.</p>
+    <div class="col-lg-10 col-xl-9">
+      <div class="gh-page-head">
+        <div>
+          <h1><%= @application.persisted? ? 'Edit application' : 'Apply to grade' %></h1>
+          <p class="text-muted mb-0">Tell us when you are available, what you have done before, and which courses you want.</p>
+        </div>
+      </div>
 
       <%= form_with(model: @application, local: true) do |form| %>
         <% if @application.errors.any? %>
@@ -92,48 +97,58 @@
         </div>
 
         <div class="card mb-4">
-          <div class="card-header bg-success text-white">
-            <h5 class="mb-0">Course Preferences</h5>
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Course preferences</span>
+            <span class="small text-muted fw-normal d-none d-sm-inline">Drag <i class="bi bi-grip-vertical" aria-hidden="true"></i> or use the arrows to reorder</span>
           </div>
           <div class="card-body">
-            <p class="text-muted">Select and rank up to 5 courses you're interested in grading (1 = most preferred)</p>
-            
-            <div id="course-preferences">
-              <% (1..5).each do |rank| %>
-                <% pref = @preferences_by_rank[rank] %>
-                <% chosen_number = pref&.course&.course_number %>
-                <div class="row mb-3 align-items-end">
-                  <div class="col-md-1">
-                    <label class="form-label"><strong><%= rank %>.</strong></label>
-                  </div>
-                  <div class="col-md-5">
-                    <label class="form-label">Course</label>
-                    <select name="course_preferences[][course_id]" class="form-select">
-                      <option value="">-- Select a course --</option>
-                      <% @available_courses.group_by(&:course_level).sort.each do |level, courses| %>
-                        <optgroup label="<%= level %>000-level courses">
-                          <% courses.each do |course| %>
-                            <option value="<%= course.id %>" <%= 'selected' if chosen_number == course.course_number %>>
-                              <%= course.display_name %>
-                            </option>
-                          <% end %>
-                        </optgroup>
-                      <% end %>
-                    </select>
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">Interest Level</label>
-                    <select name="course_preferences[][interest_level]" class="form-select">
-                      <%= options_for_select([['High', 'high'], ['Medium', 'medium'], ['Low', 'low']], pref&.interest_level || 'medium') %>
-                    </select>
-                  </div>
-                  <div class="col-md-3">
-                    <input type="hidden" name="course_preferences[][preference_rank]" value="<%= rank %>">
-                    <label class="form-label">Notes (Optional)</label>
-                    <input type="text" name="course_preferences[][notes]" class="form-control" placeholder="Why this course?" value="<%= pref&.notes %>">
-                  </div>
-                </div>
-              <% end %>
+            <p class="text-muted small">Pick up to five courses you would like to grade. The top slot is your first choice.</p>
+
+            <div data-controller="rank-list">
+              <ol class="gh-rank-list" id="course-preferences">
+                <% (1..5).each do |slot| %>
+                  <% pref = @preferences_by_rank[slot] %>
+                  <% chosen_number = pref&.course&.course_number %>
+                  <li class="gh-rank-item" data-rank-list-target="item"
+                      data-action="dragover->rank-list#dragover drop->rank-list#drop">
+                    <span class="gh-rank-handle" draggable="true" title="Drag to reorder"
+                          data-action="dragstart->rank-list#dragstart dragend->rank-list#dragend">
+                      <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                    </span>
+                    <span class="gh-rank-pos" data-rank-list-target="position"><%= slot %></span>
+                    <input type="hidden" name="course_preferences[][preference_rank]" value="<%= slot %>" data-rank-list-target="rank">
+
+                    <div class="gh-rank-fields">
+                      <select name="course_preferences[][course_id]" class="form-select" aria-label="Course choice <%= slot %>"
+                              data-action="change->rank-list#refresh">
+                        <option value="">Select a course</option>
+                        <% @available_courses.group_by(&:course_level).sort.each do |level, courses| %>
+                          <optgroup label="<%= level %>000 level">
+                            <% courses.each do |course| %>
+                              <option value="<%= course.id %>" <%= 'selected' if chosen_number == course.course_number %>><%= course.display_name %></option>
+                            <% end %>
+                          </optgroup>
+                        <% end %>
+                      </select>
+                      <select name="course_preferences[][interest_level]" class="form-select" aria-label="Interest level for choice <%= slot %>">
+                        <%= options_for_select([['High interest', 'high'], ['Medium interest', 'medium'], ['Low interest', 'low']], pref&.interest_level || 'medium') %>
+                      </select>
+                      <input type="text" name="course_preferences[][notes]" class="form-control" placeholder="Why this course? (optional)"
+                             value="<%= pref&.notes %>" aria-label="Notes for choice <%= slot %>">
+                    </div>
+
+                    <div class="gh-rank-move">
+                      <button type="button" class="btn btn-secondary btn-sm gh-icon-only" data-action="rank-list#moveUp" aria-label="Move choice up">
+                        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="btn btn-secondary btn-sm gh-icon-only" data-action="rank-list#moveDown" aria-label="Move choice down">
+                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </li>
+                <% end %>
+              </ol>
+              <div class="visually-hidden" aria-live="polite" data-rank-list-target="status"></div>
             </div>
           </div>
         </div>

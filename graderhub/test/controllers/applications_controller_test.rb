@@ -109,6 +109,29 @@ class ApplicationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "ranks are renumbered without gaps in the submitted order" do
+    sign_in users(:other_student)
+    post applications_url, params: {
+      application: { term: "1258", available_hours: 6 },
+      course_preferences: [
+        { course_id: "", preference_rank: 1 },
+        { course_id: courses(:software_two).id, preference_rank: 3, interest_level: "low" },
+        { course_id: courses(:software_one).id, preference_rank: 2, interest_level: "high" }
+      ]
+    }
+
+    ranked = Application.order(:created_at).last.course_preferences.order(:preference_rank)
+    assert_equal [1, 2], ranked.map(&:preference_rank)
+    assert_equal [courses(:software_one), courses(:software_two)], ranked.map(&:course)
+  end
+
+  test "form renders a reorderable list of five slots" do
+    sign_in users(:other_student)
+    get new_application_url
+    assert_select "[data-controller=rank-list] li[data-rank-list-target=item]", 5
+    assert_select "[data-action='rank-list#moveUp']", 5
+  end
+
   test "instructor can view any application" do
     sign_in users(:instructor)
     get application_url(@application)

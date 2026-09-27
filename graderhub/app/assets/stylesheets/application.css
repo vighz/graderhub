@@ -941,3 +941,57 @@ button.dropdown-item { width: 100%; }
 .gh-empty h2 { font-size: 1.0625rem; margin-bottom: 0.375rem; }
 .gh-empty p { color: var(--gh-text-muted); max-width: 28rem; margin: 0 auto 1rem; }
 .gh-progress-fill.is-neutral { background: var(--gh-text-subtle); }
+
+/* ---------- Ranked choices ---------- */
+.gh-rank-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.gh-rank-item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  transition: border-color var(--gh-dur) var(--gh-ease), box-shadow var(--gh-dur) var(--gh-ease), opacity var(--gh-dur) var(--gh-ease);
+}
+.gh-rank-item:hover { border-color: var(--gh-border-strong); }
+.gh-rank-item.is-dragging { opacity: 0.45; border-style: dashed; }
+.gh-rank-item.is-moved { animation: gh-pulse 450ms var(--gh-ease); }
+@keyframes gh-pulse { from { box-shadow: 0 0 0 3px rgba(var(--gh-accent-text-rgb), 0.3); } to { box-shadow: 0 0 0 0 transparent; } }
+.gh-rank-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 2.25rem;
+  color: var(--gh-text-subtle);
+  cursor: grab;
+  border-radius: var(--gh-radius-sm);
+}
+.gh-rank-handle:hover { color: var(--gh-text); background: var(--gh-surface-2); }
+.gh-rank-handle:active { cursor: grabbing; }
+.gh-rank-pos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--gh-accent-soft);
+  color: var(--gh-accent-text);
+  font-family: var(--gh-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.gh-rank-item.is-empty .gh-rank-pos { background: var(--gh-surface-3); color: var(--gh-text-subtle); }
+.gh-rank-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.5rem;
+}
+.gh-rank-move { display: flex; gap: 0.25rem; }
+@media (max-width: 767.98px) {
+  .gh-rank-fields { grid-template-columns: 1fr; }
+  .gh-rank-move { flex-direction: column; }
+}

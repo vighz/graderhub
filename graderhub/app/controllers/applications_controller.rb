@@ -167,18 +167,20 @@ class ApplicationsController < ApplicationController
     saved || false
   end
 
-  # Course preference rows from the form, skipping ranks left blank
+  # Course preference rows from the form, skipping slots left blank. Ranks are renumbered
+  # 1..n in the submitted order so empty slots never leave gaps.
   def submitted_preferences
-    Array(params[:course_preferences]).filter_map do |pref|
+    rows = Array(params[:course_preferences]).each_with_index.filter_map do |pref, index|
       next if pref[:course_id].blank?
 
       {
         course_id: pref[:course_id],
-        preference_rank: pref[:preference_rank],
+        preference_rank: pref[:preference_rank].presence&.to_i || index + 1,
         interest_level: pref[:interest_level].presence || 'medium',
         notes: pref[:notes]
       }
     end
+    rows.sort_by { |row| row[:preference_rank] }.each_with_index.map { |row, index| row.merge(preference_rank: index + 1) }
   end
 
   def load_form_data(from_params: false)
