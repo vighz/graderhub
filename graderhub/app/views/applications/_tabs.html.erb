@@ -1,0 +1,9 @@
+<% active = status_filter.presence %>
+<nav class="gh-tabs" id="application_tabs" aria-label="Filter applications by status">
+  <% [[nil, "All", counts.values.sum], ["pending", "Pending", counts["pending"]], ["approved", "Approved", counts["approved"]], ["rejected", "Rejected", counts["rejected"]]].each do |value, label, count| %>
+    <%= link_to applications_path(status: value), class: ["gh-tab", ("is-active" if active == value)],
+          aria: { current: (active == value ? "page" : nil) } do %>
+      <%= label %> <span class="gh-tab-count"><%= count %></span>
+    <% end %>
+  <% end %>
+</nav>

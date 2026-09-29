@@ -1,0 +1,52 @@
+<% staff = current_user.admin? || current_user.instructor? %>
+<% prefs = application.course_preferences.sort_by(&:preference_rank) %>
+<tr id="<%= dom_id(application) %>" class="gh-app-row <%= "is-updated" if local_assigns[:updated] %>">
+  <% if staff %>
+    <td>
+      <div class="d-flex align-items-center gap-2">
+        <span class="gh-avatar gh-avatar-sm"><%= initials_for(application.user) %></span>
+        <div class="min-w-0">
+          <div class="fw-medium text-truncate"><%= application.user.name.presence || application.user.email %></div>
+          <div class="small text-muted text-truncate">
+            <%= [application.major, application.year].compact_blank.join(" · ").presence || application.user.email %>
+          </div>
+        </div>
+      </div>
+    </td>
+  <% end %>
+  <td class="text-nowrap"><%= application.term_name %></td>
+  <td>
+    <% if prefs.any? %>
+      <div class="d-flex flex-wrap gap-1">
+        <% prefs.first(3).each do |pref| %>
+          <span class="gh-chip" title="Choice <%= pref.preference_rank %>, <%= pref.interest_level %> interest">
+            <span class="gh-chip-rank"><%= pref.preference_rank %></span><%= pref.course.course_number %>
+          </span>
+        <% end %>
+        <% if prefs.size > 3 %><span class="gh-chip gh-chip-muted">+<%= prefs.size - 3 %></span><% end %>
+      </div>
+    <% else %>
+      <span class="text-muted">None picked</span>
+    <% end %>
+  </td>
+  <td class="text-end gh-num"><%= application.gpa ? format("%.2f", application.gpa) : content_tag(:span, "n/a", class: "text-muted") %></td>
+  <td class="text-end gh-num"><%= application.available_hours %> h</td>
+  <td><%= status_badge(application.status) %></td>
+  <td class="text-nowrap text-muted small" title="<%= l(application.created_at, format: :long) %>"><%= time_ago_in_words(application.created_at) %> ago</td>
+  <td class="text-end text-nowrap">
+    <% if staff && application.pending? %>
+      <%= button_to approve_application_path(application, status: local_assigns[:status_filter]), method: :patch,
+            class: "btn btn-success btn-sm", form: { class: "d-inline" }, aria: { label: "Approve #{application.user.name}" } do %>
+        <i class="bi bi-check-lg" aria-hidden="true"></i><span class="d-none d-xl-inline">Approve</span>
+      <% end %>
+      <%= button_to reject_application_path(application, status: local_assigns[:status_filter]), method: :patch,
+            class: "btn btn-outline-danger btn-sm", form: { class: "d-inline" }, aria: { label: "Reject #{application.user.name}" } do %>
+        <i class="bi bi-x-lg" aria-hidden="true"></i><span class="d-none d-xl-inline">Reject</span>
+      <% end %>
+    <% end %>
+    <% if current_user == application.user && application.pending? %>
+      <%= link_to "Edit", edit_application_path(application), class: "btn btn-secondary btn-sm" %>
+    <% end %>
+    <%= link_to "View", application, class: "btn btn-secondary btn-sm" %>
+  </td>
+</tr>

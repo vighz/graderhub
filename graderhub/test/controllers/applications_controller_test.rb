@@ -132,6 +132,54 @@ class ApplicationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-action='rank-list#moveUp']", 5
   end
 
+  test "staff see status tabs with counts" do
+    sign_in users(:admin)
+    get applications_url(status: "pending")
+    assert_select "#application_tabs .gh-tab.is-active", text: /Pending\s+1/
+    assert_select "#applications tr##{ActionView::RecordIdentifier.dom_id(@application)}"
+  end
+
+  test "approving over turbo stream updates the row, the tabs and offers undo" do
+    sign_in users(:instructor)
+    patch approve_application_url(@application), as: :turbo_stream
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_equal "approved", @application.reload.status
+    assert_select "turbo-stream[action=replace][target=#{ActionView::RecordIdentifier.dom_id(@application)}]"
+    assert_select "turbo-stream[action=replace][target=application_tabs]"
+    assert_select "turbo-stream[action=append][target=toasts] form[action='#{reopen_application_path(@application)}']"
+  end
+
+  test "deciding from a filtered tab removes the row from that list" do
+    sign_in users(:admin)
+    patch reject_application_url(@application, status: "pending"), as: :turbo_stream
+    assert_select "turbo-stream[action=remove][target=#{ActionView::RecordIdentifier.dom_id(@application)}]"
+  end
+
+  test "undo moves a decision back to pending and restores the row" do
+    @application.reject!
+    sign_in users(:admin)
+    patch reopen_application_url(@application, status: "pending"), as: :turbo_stream
+
+    assert_equal "pending", @application.reload.status
+    assert_select "turbo-stream[action=prepend][target=applications]"
+    assert_select "turbo-stream[action=append][target=toasts] form", 0
+  end
+
+  test "students cannot undo decisions" do
+    @application.approve!
+    sign_in users(:student)
+    patch reopen_application_url(@application)
+    assert_equal "approved", @application.reload.status
+  end
+
+  test "deciding from the details page returns there" do
+    sign_in users(:admin)
+    patch approve_application_url(@application, return_to: "show")
+    assert_redirected_to application_url(@application)
+  end
+
   test "instructor can view any application" do
     sign_in users(:instructor)
     get application_url(@application)

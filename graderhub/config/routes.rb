@@ -77,8 +77,9 @@ Rails.application.routes.draw do
   # Applications routes - for grading position applications
   resources :applications do
     member do
-      patch :approve    # Admin can approve applications
-      patch :reject     # Admin can reject applications
+      patch :approve    # Staff can approve applications
+      patch :reject     # Staff can reject applications
+      patch :reopen     # Staff can move a decision back to pending (undo)
     end
   end
 end

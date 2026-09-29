@@ -1,0 +1,16 @@
+<% if @status_filter && @status_filter != @application.status %>
+  <%= turbo_stream.remove dom_id(@application) %>
+<% elsif !@undoable %>
+  <%# Undo: the row may have been removed from a filtered list, so drop any copy and add it back %>
+  <%= turbo_stream.remove dom_id(@application) %>
+  <%= turbo_stream.prepend "applications", partial: "applications/application",
+        locals: { application: @application, status_filter: @status_filter, updated: true } %>
+<% else %>
+  <%= turbo_stream.replace dom_id(@application), partial: "applications/application",
+        locals: { application: @application, status_filter: @status_filter, updated: true } %>
+<% end %>
+<%= turbo_stream.replace "application_tabs", partial: "applications/tabs", locals: { counts: @counts, status_filter: @status_filter } %>
+<%= turbo_stream.append "toasts" do %>
+  <% undo = button_to("Undo", reopen_application_path(@application, status: @status_filter), method: :patch, class: "gh-toast-undo", form: { class: "d-inline" }) if @undoable %>
+  <%= render "layouts/toast", kind: "success", message: @message, action: undo, timeout: 6000 %>
+<% end %>

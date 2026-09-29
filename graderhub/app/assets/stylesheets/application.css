@@ -995,3 +995,83 @@ button.dropdown-item { width: 100%; }
   .gh-rank-fields { grid-template-columns: 1fr; }
   .gh-rank-move { flex-direction: column; }
 }
+
+/* ---------- Tabs, chips, status ---------- */
+.gh-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  background: var(--gh-surface-2);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+}
+.gh-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--gh-radius-sm);
+  color: var(--gh-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background-color var(--gh-dur) var(--gh-ease), color var(--gh-dur) var(--gh-ease);
+}
+.gh-tab:hover { color: var(--gh-text); }
+.gh-tab.is-active { background: var(--gh-surface); color: var(--gh-text); box-shadow: var(--gh-shadow-sm); }
+.gh-tab-count {
+  min-width: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--gh-surface-3);
+  color: var(--gh-text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.gh-tab.is-active .gh-tab-count { background: var(--gh-accent-soft); color: var(--gh-accent-text); }
+
+.gh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem 0.1rem 0.15rem;
+  border: 1px solid var(--gh-border);
+  border-radius: 999px;
+  background: var(--gh-surface-2);
+  font-family: var(--gh-font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.gh-chip-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: var(--gh-surface);
+  color: var(--gh-text-muted);
+  font-size: 0.6875rem;
+}
+.gh-chip-muted { padding-left: 0.45rem; color: var(--gh-text-muted); }
+.gh-status .bi { font-size: 0.85em; }
+.gh-avatar-sm { width: 2rem; height: 2rem; flex-shrink: 0; }
+.min-w-0 { min-width: 0; }
+
+.gh-app-row.is-updated > td { animation: gh-row-in 900ms var(--gh-ease); }
+@keyframes gh-row-in { from { background: var(--gh-accent-soft); } to { background: transparent; } }
+
+.gh-toast-action { display: flex; align-items: center; }
+.gh-toast-undo {
+  border: 1px solid var(--gh-border-strong);
+  border-radius: var(--gh-radius-sm);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.gh-toast-undo:hover { background: var(--gh-surface-2); }

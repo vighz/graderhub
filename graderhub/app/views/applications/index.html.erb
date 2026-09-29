@@ -1,130 +1,65 @@
-<div class="container mt-4">
-  <div class="row">
-    <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Grading Position Applications</h1>
+<% content_for :title, "Applications | GraderHub" %>
+<% staff = current_user.admin? || current_user.instructor? %>
+
+<div class="container-xl gh-page">
+  <div class="gh-page-head">
+    <div>
+      <h1><%= staff ? "Applications" : "My applications" %></h1>
+      <p class="text-muted mb-0">
+        <%= staff ? "Review grader applications and decide in one click. Every decision can be undone." : "Track where each of your grader applications stands." %>
+      </p>
+    </div>
+    <% if current_user.student? %>
+      <%= link_to new_application_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> New application
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if staff %>
+    <%= render "applications/tabs", counts: @counts, status_filter: params[:status] %>
+  <% end %>
+
+  <div class="card">
+    <% if @applications.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <% if staff %><th scope="col">Student</th><% end %>
+              <th scope="col">Term</th>
+              <th scope="col">Top choices</th>
+              <th scope="col" class="text-end">GPA</th>
+              <th scope="col" class="text-end">Hours/wk</th>
+              <th scope="col">Status</th>
+              <th scope="col">Submitted</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="applications">
+            <%= render partial: "applications/application", collection: @applications, locals: { status_filter: params[:status] } %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="gh-empty">
+        <div class="gh-empty-icon"><i class="bi bi-inbox" aria-hidden="true"></i></div>
         <% if current_user.student? %>
-          <%= link_to 'Submit New Application', new_application_path, class: 'btn btn-primary' %>
+          <h2>No applications yet</h2>
+          <p>Apply once per term and rank the courses you want to grade.</p>
+          <%= link_to "Start an application", new_application_path, class: "btn btn-primary" %>
+        <% elsif params[:status].present? %>
+          <h2>Nothing <%= params[:status] %></h2>
+          <p>No applications have that status right now. <%= link_to "Show all", applications_path %>.</p>
+        <% else %>
+          <h2>No applications yet</h2>
+          <p>Applications show up here as students submit them.</p>
         <% end %>
       </div>
-
-      <% if current_user.admin? || current_user.instructor? %>
-        <!-- Admin/Instructor view: Statistics -->
-        <div class="row mb-4">
-          <div class="col-md-4">
-            <div class="card text-white bg-warning">
-              <div class="card-body">
-                <h5 class="card-title">Pending Applications</h5>
-                <p class="card-text display-4"><%= @pending_count %></p>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="card text-white bg-success">
-              <div class="card-body">
-                <h5 class="card-title">Approved Applications</h5>
-                <p class="card-text display-4"><%= @approved_count %></p>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="card text-white bg-info">
-              <div class="card-body">
-                <h5 class="card-title">Total Applications</h5>
-                <p class="card-text display-4"><%= @applications.total_count %></p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin/Instructor view: Filter buttons -->
-        <div class="btn-group mb-3" role="group">
-          <%= link_to 'All', applications_path, class: 'btn btn-outline-primary' %>
-          <%= link_to 'Pending', applications_path(status: 'pending'), class: 'btn btn-outline-warning' %>
-          <%= link_to 'Approved', applications_path(status: 'approved'), class: 'btn btn-outline-success' %>
-          <%= link_to 'Rejected', applications_path(status: 'rejected'), class: 'btn btn-outline-danger' %>
-        </div>
-      <% end %>
-
-      <!-- Applications table -->
-      <% if @applications.any? %>
-        <div class="table-responsive">
-          <table class="table table-striped table-hover">
-            <thead class="table-dark">
-              <tr>
-                <% if current_user.admin? || current_user.instructor? %>
-                  <th>Student</th>
-                <% end %>
-                <th>Term</th>
-                <th>Status</th>
-                <th>GPA</th>
-                <th>Available Hours</th>
-                <th>Preferred Courses</th>
-                <th>Submitted</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% @applications.each do |application| %>
-                <tr>
-                  <% if current_user.admin? || current_user.instructor? %>
-                    <td><%= application.user.name %><br><small class="text-muted"><%= application.user.email %></small></td>
-                  <% end %>
-                  <td><%= application.term_name %></td>
-                  <td>
-                    <% if application.pending? %>
-                      <span class="badge bg-warning text-dark">Pending</span>
-                    <% elsif application.approved? %>
-                      <span class="badge bg-success">Approved</span>
-                    <% else %>
-                      <span class="badge bg-danger">Rejected</span>
-                    <% end %>
-                  </td>
-                  <td><%= application.gpa ? sprintf('%.2f', application.gpa) : 'N/A' %></td>
-                  <td><%= application.available_hours %> hrs/week</td>
-                  <td>
-                    <% prefs = application.course_preferences.order(:preference_rank).limit(3) %>
-                    <% if prefs.any? %>
-                      <%= prefs.map { |p| "#{p.preference_rank}. #{p.course.course_number}" }.join(', ') %>
-                      <% if application.course_preferences.count > 3 %>
-                        <small class="text-muted">(+<%= application.course_preferences.count - 3 %> more)</small>
-                      <% end %>
-                    <% else %>
-                      <span class="text-muted">No preferences</span>
-                    <% end %>
-                  </td>
-                  <td><%= time_ago_in_words(application.created_at) %> ago</td>
-                  <td>
-                    <%= link_to 'View', application, class: 'btn btn-sm btn-info' %>
-                    <% if current_user == application.user && application.pending? %>
-                      <%= link_to 'Edit', edit_application_path(application), class: 'btn btn-sm btn-secondary' %>
-                    <% end %>
-                    <% if (current_user.admin? || current_user.instructor?) && application.pending? %>
-                      <%= button_to 'Approve', approve_application_path(application), method: :patch, class: 'btn btn-sm btn-success', form: { style: 'display: inline-block;' }, data: { turbo_confirm: 'Are you sure?' } %>
-                      <%= button_to 'Reject', reject_application_path(application), method: :patch, class: 'btn btn-sm btn-danger', form: { style: 'display: inline-block;' }, data: { turbo_confirm: 'Are you sure?' } %>
-                    <% end %>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="d-flex justify-content-center mt-4">
-          <%= paginate @applications %>
-        </div>
-      <% else %>
-        <div class="alert alert-info" role="alert">
-          <% if current_user.student? %>
-            You haven't submitted any applications yet. Click "Submit New Application" to get started!
-          <% elsif current_user.admin? || current_user.instructor? %>
-            No applications have been submitted yet.
-          <% else %>
-            No applications available.
-          <% end %>
-        </div>
-      <% end %>
-    </div>
+    <% end %>
   </div>
+
+  <% if @applications.total_pages > 1 %>
+    <div class="d-flex justify-content-center mt-4"><%= paginate @applications %></div>
+  <% end %>
 </div>

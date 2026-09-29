@@ -55,6 +55,10 @@ class Application < ApplicationRecord
   def reject!
     update(status: 'rejected')
   end
+
+  def reopen!
+    update(status: 'pending')
+  end
   
   # Get courses ranked by preference
   def preferred_courses

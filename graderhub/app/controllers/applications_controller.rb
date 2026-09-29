@@ -3,11 +3,11 @@
 # Admins and instructors can view all applications and approve/reject them
 class ApplicationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_application, only: [:show, :edit, :update, :destroy, :approve, :reject]
+  before_action :set_application, only: [:show, :edit, :update, :destroy, :approve, :reject, :reopen]
   before_action :authorize_student_or_admin, only: [:new, :create]
   before_action :authorize_viewer, only: [:show]
   before_action :authorize_owner_or_admin, only: [:edit, :update, :destroy]
-  before_action :authorize_reviewer, only: [:approve, :reject]
+  before_action :authorize_reviewer, only: [:approve, :reject, :reopen]
   
   # GET /applications
   # Students see their own applications, admins and instructors see all
@@ -16,8 +16,7 @@ class ApplicationsController < ApplicationController
       @applications = Application.includes(:user, :course_preferences => :course).recent
       @applications = @applications.where(status: params[:status]) if params[:status].present?
       @applications = @applications.page(params[:page]).per(25)
-      @pending_count = Application.pending.count
-      @approved_count = Application.approved.count
+      @counts = status_counts
     else
       @applications = current_user.applications.includes(:course_preferences => :course).recent.page(params[:page]).per(25)
     end
@@ -86,20 +85,17 @@ class ApplicationsController < ApplicationController
   
   # PATCH /applications/1/approve (Admin and Instructor only)
   def approve
-    if @application.approve!
-      redirect_to applications_path, notice: "Application for #{@application.user.name} has been approved."
-    else
-      redirect_to applications_path, alert: "Unable to approve application."
-    end
+    decide(:approve!, "Approved #{applicant_name}'s application.")
   end
-  
+
   # PATCH /applications/1/reject (Admin and Instructor only)
   def reject
-    if @application.reject!
-      redirect_to applications_path, notice: "Application for #{@application.user.name} has been rejected."
-    else
-      redirect_to applications_path, alert: "Unable to reject application."
-    end
+    decide(:reject!, "Rejected #{applicant_name}'s application.")
+  end
+
+  # PATCH /applications/1/reopen (Admin and Instructor only), used by the Undo action
+  def reopen
+    decide(:reopen!, "Moved #{applicant_name}'s application back to pending.", undoable: false)
   end
   
   private
@@ -144,6 +140,34 @@ class ApplicationsController < ApplicationController
 
   def staff?
     current_user.admin? || current_user.instructor?
+  end
+
+  # Applies a status change. Turbo Stream requests update the row, the tab counts and show an
+  # undo toast in place; plain HTML requests (and the details page) redirect as before.
+  def decide(transition, message, undoable: true)
+    unless @application.public_send(transition)
+      return redirect_to(applications_path, alert: "Unable to update that application.")
+    end
+    return redirect_to(@application, notice: message) if params[:return_to] == "show"
+
+    respond_to do |format|
+      format.turbo_stream do
+        @message = message
+        @undoable = undoable
+        @status_filter = params[:status].presence
+        @counts = status_counts
+        render :decision
+      end
+      format.html { redirect_to applications_path(status: params[:status].presence), notice: message }
+    end
+  end
+
+  def applicant_name
+    @application.user.name.presence || @application.user.email
+  end
+
+  def status_counts
+    Application.group(:status).count.tap { |counts| counts.default = 0 }
   end
   
   # Saves the application and its ranked course preferences together. If any preference is
