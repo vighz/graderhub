@@ -1,0 +1,5 @@
+<% if section.needs_graders? %>
+  <span class="badge bg-warning gh-status"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Needs <%= section.graders_needed %></span>
+<% else %>
+  <span class="badge bg-success gh-status"><i class="bi bi-check-circle" aria-hidden="true"></i> Staffed</span>
+<% end %>

@@ -1,519 +1,203 @@
-<div class="container-fluid py-4">
-  <div class="row mb-4">
-    <div class="col-12">
-      <h1 class="display-5 fw-bold mb-2">Admin Dashboard</h1>
-      <p class="text-muted">Overview of sections, applications, and recommendations. Manage grader assignments and staffing needs.</p>
+<% content_for :title, "Dashboard | GraderHub" %>
+
+<div class="container-xl gh-page" data-controller="staffing">
+  <div class="gh-page-head">
+    <div>
+      <h1>Overview</h1>
+      <p class="text-muted mb-0">Staffing, applications and recommendations at a glance.</p>
     </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSectionModal">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add section
+    </button>
   </div>
 
-  <!-- Stats Cards -->
-  <div class="row g-3 mb-4">
-    <!-- Total Sections -->
-    <div class="col-md-3 col-sm-6">
-      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #0d6efd !important;">
-        <div class="card-body py-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="text-muted mb-1 small">Total Sections</p>
-              <h3 class="fw-bold mb-0 text-primary"><%= @stats[:total_sections] %></h3>
-            </div>
-            <div class="text-primary opacity-25" style="font-size: 2.5rem;">
-              <i class="bi bi-journal-text"></i>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="gh-kpis">
+    <div class="gh-kpi">
+      <div class="gh-kpi-label"><i class="bi bi-person-plus" aria-hidden="true"></i> Open grader spots</div>
+      <div class="gh-kpi-value" data-staffing-target="open"><%= @stats[:open_positions] %></div>
+      <div class="gh-progress mt-2"><div class="gh-progress-fill is-done" data-staffing-target="bar" style="--value: <%= @stats[:staffed_percent] %>%"></div></div>
+      <div class="gh-kpi-sub"><span data-staffing-target="percent"><%= @stats[:staffed_percent] %></span>% of positions filled</div>
     </div>
-
-    <!-- Sections Needing Graders -->
-    <div class="col-md-3 col-sm-6">
-      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #ff9800 !important;">
-        <div class="card-body py-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="text-muted mb-1 small">Sections Available</p>
-              <h3 class="fw-bold mb-0" style="color: #ff9800;"><%= @stats[:sections_needing_graders] %></h3>
-            </div>
-            <div style="color: #ff9800; opacity: 0.25; font-size: 2.5rem;">
-              <i class="bi bi-exclamation-triangle"></i>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="gh-kpi">
+      <div class="gh-kpi-label"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Sections needing graders</div>
+      <div class="gh-kpi-value"><span data-staffing-target="needing"><%= @stats[:sections_needing_graders] %></span><span class="gh-kpi-of">/ <%= @stats[:total_sections] %></span></div>
+      <div class="gh-kpi-sub">across all tracked sections</div>
     </div>
-
-    <!-- Applications -->
-    <div class="col-md-3 col-sm-6">
-      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #28a745 !important;">
-        <div class="card-body py-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="text-muted mb-1 small">Total Applications</p>
-              <h3 class="fw-bold mb-0 text-success"><%= @stats[:total_applications] %></h3>
-              <small class="text-warning fw-semibold"><%= @stats[:pending_applications] %> pending</small>
-            </div>
-            <div class="text-success opacity-25" style="font-size: 2.5rem;">
-              <i class="bi bi-file-earmark-text"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Recommendations -->
-    <div class="col-md-3 col-sm-6">
-      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #17a2b8 !important;">
-        <div class="card-body py-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="text-muted mb-1 small">Recommendations</p>
-              <h3 class="fw-bold mb-0 text-info"><%= @stats[:total_recommendations] %></h3>
-            </div>
-            <div class="text-info opacity-25" style="font-size: 2.5rem;">
-              <i class="bi bi-star"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <%= link_to applications_path(status: "pending"), class: "gh-kpi gh-kpi-link" do %>
+      <div class="gh-kpi-label"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending applications</div>
+      <div class="gh-kpi-value"><%= @stats[:pending_applications] %></div>
+      <div class="gh-kpi-sub"><%= pluralize(@stats[:total_applications], "application") %> this cycle <i class="bi bi-arrow-right" aria-hidden="true"></i></div>
+    <% end %>
+    <%= link_to recommendations_path, class: "gh-kpi gh-kpi-link" do %>
+      <div class="gh-kpi-label"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i> Recommendations</div>
+      <div class="gh-kpi-value"><%= @stats[:total_recommendations] %></div>
+      <div class="gh-kpi-sub">from instructors <i class="bi bi-arrow-right" aria-hidden="true"></i></div>
+    <% end %>
   </div>
 
-  <!-- Sections Table with Grader Management -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom py-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <h4 class="mb-1 fw-bold">Section Staffing</h4>
-              <p class="text-muted mb-0 small">Manage grader requirements and assignments for each section</p>
-            </div>
-            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addSectionModal">
-              <i class="bi bi-plus-circle me-1"></i> Add Section
-            </button>
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <section class="card h-100" aria-labelledby="staffing-heading">
+        <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+          <span id="staffing-heading">Section staffing</span>
+          <div class="gh-tabs gh-tabs-sm mb-0" role="group" aria-label="Filter sections">
+            <button type="button" class="gh-tab is-active" data-staffing-target="filter" data-filter="all" data-action="staffing#filter" aria-pressed="true">All</button>
+            <button type="button" class="gh-tab" data-staffing-target="filter" data-filter="open" data-action="staffing#filter" aria-pressed="false">Needs graders</button>
+            <button type="button" class="gh-tab" data-staffing-target="filter" data-filter="staffed" data-action="staffing#filter" aria-pressed="false">Staffed</button>
           </div>
         </div>
-        <div class="card-body p-0">
-          <% if @sections.any? %>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead style="background-color: #f8f9fa;">
-                  <tr>
-                    <th class="px-3 py-3">Course</th>
-                    <th class="px-3 py-3">Section</th>
-                    <th class="px-3 py-3">Semester</th>
-                    <th class="px-3 py-3">Schedule</th>
-                    <th class="px-3 py-3 text-center">Graders Needed</th>
-                    <th class="px-3 py-3 text-center">Assigned</th>
-                    <th class="px-3 py-3 text-center">Status</th>
-                    <th class="px-3 py-3 text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% @sections.each do |section| %>
-                    <tr id="section-row-<%= section.id %>">
-                      <td class="px-3">
-                        <strong><%= section.course.subject %> <%= section.course.catalog_number %></strong>
-                        <br>
-                        <small class="text-muted"><%= truncate(section.course.title, length: 40) %></small>
-                      </td>
-                      <td class="px-3">
-                        <span class="badge bg-secondary"><%= section.section_number %></span>
-                      </td>
-                      <td class="px-3">
-                        <small><%= section.semester.name %></small>
-                      </td>
-                      <td class="px-3">
-                        <small><%= section.schedule %></small>
-                      </td>
-                      <td class="px-3 text-center">
-                        <div class="d-flex align-items-center justify-content-center gap-1">
-                          <input type="number" 
-                                 class="form-control form-control-sm text-center graders-required-input" 
-                                 style="width: 60px;" 
-                                 value="<%= section.graders_required %>" 
-                                 min="0" 
-                                 max="10"
-                                 data-section-id="<%= section.id %>"
-                                 data-original-value="<%= section.graders_required %>">
-                          <button class="btn btn-sm btn-success update-graders-btn d-none" 
-                                  data-section-id="<%= section.id %>">
-                            <i class="bi bi-check"></i>
-                          </button>
-                        </div>
-                      </td>
-                      <td class="px-3 text-center">
-                        <span class="badge bg-info"><%= section.graders_assigned %></span>
-                      </td>
-                      <td class="px-3 text-center">
-                        <% if section.needs_graders? %>
-                          <span class="badge bg-warning text-dark">
-                            <i class="bi bi-exclamation-circle me-1"></i>
-                            Needs <%= section.graders_needed %> more
-                          </span>
-                        <% else %>
-                          <span class="badge bg-success">
-                            <i class="bi bi-check-circle me-1"></i>
-                            Fully Staffed
-                          </span>
-                        <% end %>
-                      </td>
-                      <td class="px-3 text-center">
-                        <%= button_to admin_delete_section_path(section), 
-                            method: :delete, 
-                            class: "btn btn-sm btn-danger",
-                            data: { 
-                              turbo_confirm: "Are you sure you want to cancel this staffing request?" 
-                            } do %>
-                          <i class="bi bi-x-circle me-1"></i> Cancel
-                        <% end %>
-                      </td>
-                    </tr>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
-          <% else %>
-            <div class="alert alert-info m-3">
-              <i class="bi bi-info-circle me-2"></i>
-              No sections have been loaded yet. Create sections by navigating to a course and adding sections.
-            </div>
-          <% end %>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Recent Applications -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-          <div>
-            <h4 class="mb-1 fw-bold">Recent Grader Applications</h4>
-            <p class="text-muted mb-0 small">Latest applications from students</p>
-          </div>
-          <%= link_to applications_path, class: "btn btn-sm btn-primary" do %>
-            <i class="bi bi-eye me-1"></i> View All Applications
-          <% end %>
-        </div>
-        <div class="card-body p-0">
-          <% if @recent_applications.any? %>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead style="background-color: #f8f9fa;">
-                  <tr>
-                    <th class="px-3 py-3">Student</th>
-                    <th class="px-3 py-3">Term</th>
-                    <th class="px-3 py-3">GPA</th>
-                    <th class="px-3 py-3">Availability</th>
-                    <th class="px-3 py-3">Preferred Courses</th>
-                    <th class="px-3 py-3">Status</th>
-                    <th class="px-3 py-3">Submitted</th>
-                    <th class="px-3 py-3 text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% @recent_applications.each do |application| %>
-                    <tr>
-                      <td class="px-3">
-                        <strong><%= application.user.name || application.user.email.split('@').first %></strong>
-                        <br>
-                        <small class="text-muted"><%= application.user.email %></small>
-                        <% if application.major.present? || application.year.present? %>
-                          <br>
-                          <small class="text-info">
-                            <%= [application.major, application.year].compact.join(' • ') %>
-                          </small>
-                        <% end %>
-                      </td>
-                      <td class="px-3"><%= application.term_name %></td>
-                      <td class="px-3">
-                        <span class="badge <%= application.gpa >= 3.5 ? 'bg-success' : application.gpa >= 3.0 ? 'bg-info' : 'bg-secondary' %>">
-                          <%= number_with_precision(application.gpa, precision: 2) %>
-                        </span>
-                      </td>
-                      <td class="px-3"><%= application.available_hours %> hrs/wk</td>
-                      <td class="px-3">
-                        <small>
-                          <% prefs = application.course_preferences.order(:preference_rank).limit(2) %>
-                          <% if prefs.any? %>
-                            <%= prefs.map { |p| "#{p.course.subject} #{p.course.catalog_number}" }.join(', ') %>
-                            <% if application.course_preferences.count > 2 %>
-                              <span class="text-muted">+<%= application.course_preferences.count - 2 %> more</span>
-                            <% end %>
-                          <% else %>
-                            <em class="text-muted">None specified</em>
-                          <% end %>
-                        </small>
-                      </td>
-                      <td class="px-3">
-                        <% case application.status %>
-                        <% when 'approved' %>
-                          <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
-                        <% when 'rejected' %>
-                          <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
-                        <% else %>
-                          <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
-                        <% end %>
-                      </td>
-                      <td class="px-3"><small><%= time_ago_in_words(application.created_at) %> ago</small></td>
-                      <td class="px-3 text-center">
-                        <%= link_to application_path(application), class: "btn btn-sm btn-outline-primary" do %>
-                          <i class="bi bi-eye"></i>
-                        <% end %>
-                      </td>
-                    </tr>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
-          <% else %>
-            <div class="alert alert-info m-3">
-              <i class="bi bi-info-circle me-2"></i>
-              No applications submitted yet.
-            </div>
-          <% end %>
-        </div>
-      </div>
-    </div>
-  </div>
+        <% if @sections.any? %>
+          <ul class="gh-staff-list">
+            <% @sections.each do |section| %>
+              <% pct = section.graders_required.zero? ? 100 : [(section.graders_assigned * 100.0 / section.graders_required).round, 100].min %>
+              <li class="gh-staff-row" id="section-row-<%= section.id %>" data-staffing-target="row"
+                  data-state="<%= section.needs_graders? ? "open" : "staffed" %>"
+                  data-controller="stepper"
+                  data-stepper-url-value="<%= admin_update_section_graders_path(section) %>"
+                  data-stepper-required-value="<%= section.graders_required %>"
+                  data-stepper-assigned-value="<%= section.graders_assigned %>">
+                <div class="gh-staff-main">
+                  <div class="d-flex align-items-baseline gap-2 flex-wrap">
+                    <span class="gh-mono fw-medium"><%= section.course.subject %> <%= section.course.catalog_number %></span>
+                    <span class="gh-chip gh-chip-muted">Sec <%= section.section_number %></span>
+                    <span data-stepper-target="status"><%= render "admin/dashboard/staffing_badge", section: section %></span>
+                  </div>
+                  <div class="small text-muted text-truncate"><%= section.course.title %> &middot; <%= section.semester.name %> &middot; <%= section.schedule %></div>
+                  <div class="gh-progress mt-2" aria-hidden="true">
+                    <div class="gh-progress-fill <%= "is-done" unless section.needs_graders? %>" data-stepper-target="fill" style="--value: <%= pct %>%"></div>
+                  </div>
+                </div>
 
-  <!-- Recent Recommendations -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-          <div>
-            <h4 class="mb-1 fw-bold">Recent Instructor Recommendations</h4>
-            <p class="text-muted mb-0 small">Latest recommendations from instructors</p>
+                <div class="gh-stepper" role="group" aria-label="Graders required for <%= section.course.catalog_number %> section <%= section.section_number %>">
+                  <button type="button" class="gh-stepper-btn" data-action="stepper#decrement" aria-label="One fewer grader"><i class="bi bi-dash" aria-hidden="true"></i></button>
+                  <div class="gh-stepper-value">
+                    <span class="gh-num"><span data-stepper-target="assigned"><%= section.graders_assigned %></span>/<strong data-stepper-target="value" aria-live="polite"><%= section.graders_required %></strong></span>
+                    <small>assigned</small>
+                  </div>
+                  <button type="button" class="gh-stepper-btn" data-action="stepper#increment" aria-label="One more grader"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                </div>
+
+                <%= button_to admin_delete_section_path(section), method: :delete,
+                      class: "btn btn-secondary btn-sm gh-icon-only",
+                      form: { class: "d-inline", data: { turbo_confirm: "Cancel the staffing request for #{section.course.subject} #{section.course.catalog_number} section #{section.section_number}?" } },
+                      aria: { label: "Cancel staffing request" }, title: "Cancel staffing request" do %>
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+          <div class="gh-empty d-none" data-staffing-target="empty">
+            <p class="mb-0">No sections match this filter.</p>
           </div>
-          <%= link_to recommendations_path, class: "btn btn-sm btn-primary" do %>
-            <i class="bi bi-eye me-1"></i> View All Recommendations
-          <% end %>
+        <% else %>
+          <div class="gh-empty">
+            <div class="gh-empty-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></div>
+            <h2>No sections yet</h2>
+            <p>Add a section to start tracking how many graders it needs.</p>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSectionModal">Add section</button>
+          </div>
+        <% end %>
+      </section>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-3">
+      <section class="card" aria-labelledby="pending-heading">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span id="pending-heading">Waiting for review</span>
+          <%= link_to "View all", applications_path(status: "pending"), class: "small fw-normal" %>
         </div>
-        <div class="card-body p-0">
-          <% if @recent_recommendations.any? %>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead style="background-color: #f8f9fa;">
-                  <tr>
-                    <th class="px-3 py-3">Instructor</th>
-                    <th class="px-3 py-3">Student</th>
-                    <th class="px-3 py-3">Course</th>
-                    <th class="px-3 py-3">Type</th>
-                    <th class="px-3 py-3">Semester</th>
-                    <th class="px-3 py-3">Submitted</th>
-                    <th class="px-3 py-3 text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% @recent_recommendations.each do |rec| %>
-                    <tr>
-                      <td class="px-3">
-                        <strong><%= rec.instructor.name || rec.instructor.email.split('@').first %></strong>
-                        <br>
-                        <small class="text-muted"><%= rec.instructor.email %></small>
-                      </td>
-                      <td class="px-3">
-                        <strong><%= rec.student.name || rec.student.email.split('@').first %></strong>
-                        <br>
-                        <small class="text-muted"><%= rec.student.email %></small>
-                      </td>
-                      <td class="px-3">
-                        <% if rec.course %>
-                          <strong><%= rec.course.subject %> <%= rec.course.catalog_number %></strong>
-                          <br>
-                          <small class="text-muted"><%= truncate(rec.course.title, length: 30) %></small>
-                        <% else %>
-                          <em class="text-muted">General Recommendation</em>
-                        <% end %>
-                      </td>
-                      <td class="px-3">
-                        <% if rec.recommendation_type == 'specific_request' %>
-                          <span class="badge bg-success">
-                            <i class="bi bi-star-fill me-1"></i>Specific Request
-                          </span>
-                        <% else %>
-                          <span class="badge bg-primary">
-                            <i class="bi bi-hand-thumbs-up me-1"></i>General Endorsement
-                          </span>
-                        <% end %>
-                      </td>
-                      <td class="px-3"><small><%= rec.semester %></small></td>
-                      <td class="px-3"><small><%= time_ago_in_words(rec.created_at) %> ago</small></td>
-                      <td class="px-3 text-center">
-                        <%= link_to recommendation_path(rec), class: "btn btn-sm btn-outline-primary" do %>
-                          <i class="bi bi-eye"></i>
-                        <% end %>
-                      </td>
-                    </tr>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
-          <% else %>
-            <div class="alert alert-info m-3">
-              <i class="bi bi-info-circle me-2"></i>
-              No recommendations submitted yet.
-            </div>
-          <% end %>
+        <% if @pending_applications.any? %>
+          <ul class="gh-mini-list">
+            <% @pending_applications.each do |application| %>
+              <li>
+                <%= link_to application_path(application), class: "gh-mini-item" do %>
+                  <span class="gh-avatar gh-avatar-sm"><%= initials_for(application.user) %></span>
+                  <span class="min-w-0 flex-grow-1">
+                    <span class="d-block fw-medium text-truncate"><%= application.user.name.presence || application.user.email %></span>
+                    <span class="d-block small text-muted text-truncate">
+                      <%= application.course_preferences.sort_by(&:preference_rank).first(2).map { |p| p.course.course_number }.join(", ").presence || "No courses picked" %>
+                    </span>
+                  </span>
+                  <span class="small text-muted text-nowrap"><%= time_ago_in_words(application.created_at) %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <div class="gh-empty py-4"><p class="mb-0">All caught up. Nothing is waiting for review.</p></div>
+        <% end %>
+      </section>
+
+      <section class="card" aria-labelledby="recs-heading">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span id="recs-heading">Recent recommendations</span>
+          <%= link_to "View all", recommendations_path, class: "small fw-normal" %>
         </div>
-      </div>
+        <% if @recent_recommendations.any? %>
+          <ul class="gh-mini-list">
+            <% @recent_recommendations.first(5).each do |rec| %>
+              <li>
+                <%= link_to recommendation_path(rec), class: "gh-mini-item" do %>
+                  <span class="gh-feature-icon gh-icon-sm"><i class="bi <%= rec.specific_request? ? "bi-bullseye" : "bi-star" %>" aria-hidden="true"></i></span>
+                  <span class="min-w-0 flex-grow-1">
+                    <span class="d-block fw-medium text-truncate"><%= rec.student.name.presence || rec.student.email %></span>
+                    <span class="d-block small text-muted text-truncate">
+                      <%= rec.display_type %> by <%= rec.instructor.name.presence || rec.instructor.email %><%= " for #{rec.course.course_number}" if rec.course %>
+                    </span>
+                  </span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <div class="gh-empty py-4"><p class="mb-0">No recommendations yet.</p></div>
+        <% end %>
+      </section>
     </div>
   </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Handle inline editing of graders_required
-  const gradersInputs = document.querySelectorAll('.graders-required-input');
-  
-  gradersInputs.forEach(input => {
-    input.addEventListener('input', function() {
-      const sectionId = this.dataset.sectionId;
-      const originalValue = parseInt(this.dataset.originalValue);
-      const currentValue = parseInt(this.value);
-      const updateBtn = document.querySelector(`.update-graders-btn[data-section-id="${sectionId}"]`);
-      
-      if (currentValue !== originalValue && currentValue >= 0) {
-        updateBtn.classList.remove('d-none');
-      } else {
-        updateBtn.classList.add('d-none');
-      }
-    });
-  });
-  
-  // Handle update button clicks
-  const updateBtns = document.querySelectorAll('.update-graders-btn');
-  
-  updateBtns.forEach(btn => {
-    btn.addEventListener('click', function() {
-      const sectionId = this.dataset.sectionId;
-      const input = document.querySelector(`.graders-required-input[data-section-id="${sectionId}"]`);
-      const newValue = parseInt(input.value);
-      
-      if (newValue < 0) {
-        alert('Graders required cannot be negative');
-        return;
-      }
-      
-      // Disable button and show loading
-      this.disabled = true;
-      this.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
-      
-      // Get CSRF token
-      const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-      
-      // Send AJAX request
-      fetch(`/admin/sections/${sectionId}/update_graders_required`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': csrfToken
-        },
-        body: JSON.stringify({ graders_required: newValue })
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          // Update original value
-          input.dataset.originalValue = newValue;
-          this.classList.add('d-none');
-          this.disabled = false;
-          this.innerHTML = '<i class="bi bi-check"></i>';
-          
-          // Show success feedback
-          input.classList.add('border-success');
-          setTimeout(() => {
-            input.classList.remove('border-success');
-            // Reload page to update stats
-            window.location.reload();
-          }, 500);
-        } else {
-          alert('Error: ' + (data.errors || 'Failed to update'));
-          this.disabled = false;
-          this.innerHTML = '<i class="bi bi-check"></i>';
-        }
-      })
-      .catch(error => {
-        console.error('Error:', error);
-        alert('An error occurred while updating');
-        this.disabled = false;
-        this.innerHTML = '<i class="bi bi-check"></i>';
-      });
-    });
-  });
-});
-</script>
-
 <!-- Add Section Modal -->
 <div class="modal fade" id="addSectionModal" tabindex="-1" aria-labelledby="addSectionModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="addSectionModalLabel">
-          <i class="bi bi-plus-circle me-2"></i>Add New Section
-        </h5>
+        <h2 class="modal-title h5" id="addSectionModalLabel">Add a section</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <%= form_with url: admin_create_section_path, method: :post, local: true, scope: :section do |f| %>
-        <div class="modal-body">
-          <!-- Course Selection -->
-          <div class="mb-3">
-            <%= f.label :course_id, "Course", class: "form-label fw-bold" %>
-            <%= f.select :course_id, 
-                @courses.map { |c| ["#{c.subject} #{c.catalog_number} - #{c.title}", c.id] },
-                { prompt: "Select a course..." },
-                { class: "form-select", required: true } %>
-            <div class="form-text">Choose the course for this section</div>
+        <div class="modal-body d-grid gap-3">
+          <div>
+            <%= f.label :course_id, "Course", class: "form-label" %>
+            <%= f.select :course_id, @courses.map { |c| ["#{c.subject} #{c.catalog_number}: #{c.title}", c.id] },
+                  { prompt: "Select a course" }, { class: "form-select", required: true } %>
           </div>
-
-          <!-- Section Number -->
-          <div class="mb-3">
-            <%= f.label :section_number, "Section Number", class: "form-label fw-bold" %>
-            <%= f.text_field :section_number, 
-                class: "form-control", 
-                placeholder: "e.g., 001, 002, H01",
-                required: true %>
-            <div class="form-text">Enter the section identifier</div>
+          <div class="row g-3">
+            <div class="col-sm-5">
+              <%= f.label :section_number, "Section", class: "form-label" %>
+              <%= f.text_field :section_number, class: "form-control", placeholder: "e.g., 0010", required: true %>
+            </div>
+            <div class="col-sm-7">
+              <%= f.label :semester_id, "Semester", class: "form-label" %>
+              <%= f.select :semester_id, @semesters.map { |s| [s.name, s.id] }, { selected: @semesters.first&.id },
+                    { class: "form-select", required: true } %>
+            </div>
           </div>
-
-          <!-- Semester Selection -->
-          <div class="mb-3">
-            <%= f.label :semester_id, "Semester", class: "form-label fw-bold" %>
-            <%= f.select :semester_id,
-                @semesters.map { |s| [s.name, s.id] },
-                { selected: @semesters.first&.id },
-                { class: "form-select", required: true } %>
-            <div class="form-text">Select the semester for this section</div>
-          </div>
-
-          <!-- Schedule -->
-          <div class="mb-3">
-            <%= f.label :schedule, "Schedule", class: "form-label fw-bold" %>
-            <%= f.text_field :schedule, 
-                class: "form-control", 
-                placeholder: "e.g., MWF 10:20-11:15",
-                required: true %>
-            <div class="form-text">Enter the meeting time and days</div>
-          </div>
-
-          <!-- Graders Required -->
-          <div class="mb-3">
-            <%= f.label :graders_required, "Graders Needed", class: "form-label fw-bold" %>
-            <%= f.number_field :graders_required, 
-                class: "form-control", 
-                value: 1,
-                min: 0,
-                max: 10,
-                required: true %>
-            <div class="form-text">Number of graders needed for this section</div>
+          <div class="row g-3">
+            <div class="col-sm-8">
+              <%= f.label :schedule, "Schedule", class: "form-label" %>
+              <%= f.text_field :schedule, class: "form-control", placeholder: "e.g., MWF 10:20-11:15", required: true %>
+            </div>
+            <div class="col-sm-4">
+              <%= f.label :graders_required, "Graders", class: "form-label" %>
+              <%= f.number_field :graders_required, class: "form-control", value: 1, min: 0, max: 20, required: true %>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <%= f.submit "Create Section", class: "btn btn-primary" %>
+          <%= f.submit "Create section", class: "btn btn-primary" %>
         </div>
       <% end %>
     </div>
