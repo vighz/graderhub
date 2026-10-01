@@ -1250,3 +1250,8 @@ button.dropdown-item { width: 100%; }
   font-size: 0.75rem;
 }
 .gh-palette-foot .gh-kbd { margin-right: 0.15rem; }
+.gh-kpi-alert { border-color: color-mix(in srgb, var(--gh-warning) 45%, transparent); background: color-mix(in srgb, var(--gh-warning) 7%, var(--gh-surface)); }
+.gh-kpi-alert .gh-kpi-value { color: var(--gh-warning); }
+.gh-mini-list > .gh-mini-item { flex-wrap: wrap; }
+.gh-mini-list > .gh-mini-item:hover { background: transparent; }
+tr[hidden] { display: none; }

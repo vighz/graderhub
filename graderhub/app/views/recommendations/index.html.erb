@@ -4,17 +4,20 @@
 %>
 
 <%# Set page title for browser tab and layout %>
-<% content_for :title, "Recommendations" %>
+<% content_for :title, "Recommendations | GraderHub" %>
 
-<div class="container mt-4">
+<div class="container-xl gh-page">
   <div class="row">
     <div class="col-md-12">
       <%# Page header with title and action buttons %>
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="text-osu-red">Recommendations</h1>
+      <div class="gh-page-head">
         <div>
-          <%= link_to 'Submit New Recommendation', new_recommendation_path, class: 'btn btn-osu-red' %>
+          <h1>Recommendations</h1>
+          <p class="text-muted mb-0">Endorsements and section requests from instructors.</p>
         </div>
+        <%= link_to new_recommendation_path, class: 'btn btn-primary' do %>
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> New recommendation
+        <% end %>
       </div>
 
       <%# Recommendations List %>

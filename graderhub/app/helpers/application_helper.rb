@@ -11,7 +11,8 @@ module ApplicationHelper
   # Two letter avatar text from a user's name, or from the email when no name is set
   def initials_for(user)
     source = user.name.presence || user.email.to_s.split("@").first.to_s
-    source.split(/[\s._-]+/).reject(&:blank?).first(2).map { |part| part[0] }.join.upcase
+    parts = source.split(/[\s._-]+/).reject { |part| part.blank? || part.match?(/\A(dr|prof|mr|mrs|ms|mx)\z/i) }
+    parts.first(2).map { |part| part[0] }.join.upcase
   end
 
   # Status pill with an icon so the state is not conveyed by color alone
@@ -57,6 +58,11 @@ module ApplicationHelper
                     .map { |id, number, title| { label: title, hint: number, icon: "journal", href: course_path(id), keywords: number } }
 
     { "Pages" => pages, "Actions" => actions, "Courses" => courses }.reject { |_, items| items.empty? }
+  end
+
+  def role_badge(user)
+    tone = { "admin" => "primary", "instructor" => "info" }.fetch(user.role.to_s, "secondary")
+    tag.span(user.role.to_s.titleize, class: "badge bg-#{tone}")
   end
 
   # Instructor and admin accounts waiting for approval (shown as a badge in the admin menu)
