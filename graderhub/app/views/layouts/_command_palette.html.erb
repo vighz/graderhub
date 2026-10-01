@@ -1,0 +1,34 @@
+<dialog class="gh-palette" data-palette-target="dialog" aria-label="Command palette"
+        data-action="click->palette#backdrop close->palette#reset">
+  <div class="gh-palette-box">
+    <div class="gh-palette-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="text" placeholder="Search pages, actions and courses" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="true" aria-controls="gh-palette-list" aria-autocomplete="list"
+             data-palette-target="input" data-action="input->palette#filter keydown->palette#navigate">
+      <kbd class="gh-kbd">Esc</kbd>
+    </div>
+    <div class="gh-palette-list" id="gh-palette-list" role="listbox" data-palette-target="list">
+      <% palette_groups.each_with_index do |(group, items), group_index| %>
+        <div class="gh-palette-group" role="group" aria-label="<%= group %>" data-palette-target="group">
+          <div class="gh-palette-heading" aria-hidden="true"><%= group %></div>
+          <% items.each_with_index do |item, index| %>
+            <a href="<%= item[:href] || "#" %>" class="gh-palette-item" role="option" tabindex="-1"
+               id="gh-palette-item-<%= group_index %>-<%= index %>"
+               data-palette-target="item" data-keywords="<%= item[:keywords] %>" data-command="<%= item[:command] %>"
+               data-action="click->palette#choose mousemove->palette#hover">
+              <i class="bi bi-<%= item[:icon] %>" aria-hidden="true"></i>
+              <span class="gh-palette-label"><%= item[:label] %></span>
+              <% if item[:hint] %><span class="gh-palette-hint"><%= item[:hint] %></span><% end %>
+            </a>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="gh-palette-empty" data-palette-target="empty" hidden>No matches. Try a course number like 2221.</div>
+    </div>
+    <div class="gh-palette-foot" aria-hidden="true">
+      <span><kbd class="gh-kbd">&uarr;</kbd><kbd class="gh-kbd">&darr;</kbd> to move</span>
+      <span><kbd class="gh-kbd">Enter</kbd> to open</span>
+    </div>
+  </div>
+</dialog>

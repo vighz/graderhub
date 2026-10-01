@@ -26,6 +26,39 @@ module ApplicationHelper
     end
   end
 
+  # Grouped entries for the Ctrl/Cmd+K command palette, filtered by role
+  def palette_groups
+    pages = [{ label: "Home", icon: "house", href: root_path }, { label: "Course catalog", icon: "journal-text", href: courses_path, keywords: "classes browse" }]
+    actions = [{ label: "Toggle light or dark theme", icon: "circle-half", command: "theme", keywords: "dark mode light appearance" }]
+
+    if user_signed_in?
+      pages << { label: (current_user.student? ? "My applications" : "Applications"), icon: "file-earmark-text", href: applications_path }
+      if current_user.student?
+        actions.unshift({ label: "Start a new application", icon: "plus-lg", href: new_application_path, keywords: "apply grade" })
+      end
+      if current_user.instructor? || current_user.admin?
+        pages << { label: "Pending applications", icon: "hourglass-split", href: applications_path(status: "pending"), keywords: "review queue" }
+        pages << { label: "Recommendations", icon: "hand-thumbs-up", href: recommendations_path }
+        actions.unshift({ label: "Recommend a student", icon: "person-check", href: new_recommendation_path, keywords: "endorse" })
+      end
+      if current_user.admin?
+        pages << { label: "Admin dashboard", icon: "speedometer2", href: admin_dashboard_path, keywords: "overview staffing kpi" }
+        pages << { label: "User approvals", icon: "people", href: admin_users_index_path, keywords: "accounts users approve" }
+        actions << { label: "Add a course", icon: "journal-plus", href: new_course_path }
+      end
+      actions << { label: "Change password", icon: "key", href: edit_user_registration_path, keywords: "account security" }
+    else
+      actions.unshift({ label: "Log in", icon: "box-arrow-in-right", href: new_user_session_path, keywords: "sign in" },
+                      { label: "Create an account", icon: "person-plus", href: new_user_registration_path, keywords: "sign up register" })
+    end
+
+    courses = Course.where(subject: "CSE").group(:course_number, :title).order(:course_number)
+                    .pluck(Arel.sql("MIN(id)"), :course_number, :title)
+                    .map { |id, number, title| { label: title, hint: number, icon: "journal", href: course_path(id), keywords: number } }
+
+    { "Pages" => pages, "Actions" => actions, "Courses" => courses }.reject { |_, items| items.empty? }
+  end
+
   # Instructor and admin accounts waiting for approval (shown as a badge in the admin menu)
   def pending_approval_count
     @pending_approval_count ||= User.where(approved: false).where.not(role: :student).count
