@@ -362,7 +362,8 @@ code, kbd, .gh-mono { font-family: var(--gh-font-mono); }
   text-transform: uppercase;
   white-space: nowrap;
 }
-.table-responsive { border-radius: var(--gh-radius); }
+/* position: relative keeps absolutely positioned children (visually hidden labels) inside the scroller */
+.table-responsive { position: relative; border-radius: var(--gh-radius); }
 
 /* ---------- Badges ---------- */
 .badge {
