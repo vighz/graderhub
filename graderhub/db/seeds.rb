@@ -47,11 +47,12 @@ instructor2 = User.create!(
 )
 
 students = []
+student_names = ['Maya Patel', 'Ethan Brooks', 'Sofia Nguyen', 'Liam Carter', 'Ava Thompson']
 5.times do |i|
   students << User.create!(
     email: "student.#{i+1}@osu.edu",
     password: 'Password123!',
-    name: "Student #{i+1}",
+    name: student_names[i],
     role: :student,
     approved: true
   )
