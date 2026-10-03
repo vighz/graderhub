@@ -37,11 +37,11 @@
     <% if staff && application.pending? %>
       <%= button_to approve_application_path(application, status: local_assigns[:status_filter]), method: :patch,
             class: "btn btn-success btn-sm", form: { class: "d-inline" }, aria: { label: "Approve #{application.user.name}" } do %>
-        <i class="bi bi-check-lg" aria-hidden="true"></i><span class="d-none d-xl-inline">Approve</span>
+        <i class="bi bi-check-lg" aria-hidden="true"></i><span class="d-none d-xxl-inline">Approve</span>
       <% end %>
       <%= button_to reject_application_path(application, status: local_assigns[:status_filter]), method: :patch,
             class: "btn btn-outline-danger btn-sm", form: { class: "d-inline" }, aria: { label: "Reject #{application.user.name}" } do %>
-        <i class="bi bi-x-lg" aria-hidden="true"></i><span class="d-none d-xl-inline">Reject</span>
+        <i class="bi bi-x-lg" aria-hidden="true"></i><span class="d-none d-xxl-inline">Reject</span>
       <% end %>
     <% end %>
     <% if current_user == application.user && application.pending? %>

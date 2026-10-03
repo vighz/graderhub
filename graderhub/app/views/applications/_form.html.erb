@@ -131,7 +131,7 @@
                         <% end %>
                       </select>
                       <select name="course_preferences[][interest_level]" class="form-select" aria-label="Interest level for choice <%= slot %>">
-                        <%= options_for_select([['High interest', 'high'], ['Medium interest', 'medium'], ['Low interest', 'low']], pref&.interest_level || 'medium') %>
+                        <%= options_for_select([['High', 'high'], ['Medium', 'medium'], ['Low', 'low']], pref&.interest_level || 'medium') %>
                       </select>
                       <input type="text" name="course_preferences[][notes]" class="form-control" placeholder="Why this course? (optional)"
                              value="<%= pref&.notes %>" aria-label="Notes for choice <%= slot %>">

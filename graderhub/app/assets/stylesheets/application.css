@@ -988,7 +988,7 @@ button.dropdown-item { width: 100%; }
 .gh-rank-item.is-empty .gh-rank-pos { background: var(--gh-surface-3); color: var(--gh-text-subtle); }
 .gh-rank-fields {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, 2.2fr) minmax(6.5rem, 0.8fr) minmax(0, 1.4fr);
   gap: 0.5rem;
 }
 .gh-rank-move { display: flex; gap: 0.25rem; }
